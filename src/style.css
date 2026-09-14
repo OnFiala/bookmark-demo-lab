@@ -98,6 +98,7 @@ input {
 }
 
 #screen-start.is-active,
+#screen-play.is-active,
 #screen-over.is-active {
   justify-content: center;
   min-height: calc(100dvh - 44px);

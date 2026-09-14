@@ -10,6 +10,7 @@ export function loadBest() {
 }
 
 export function saveBest(record) {
+  if (!record?.score) return loadBest();
   const prev = loadBest();
   if (!prev || record.score > prev.score) {
     localStorage.setItem(BEST_KEY, JSON.stringify(record));
