@@ -77,7 +77,7 @@ input {
 #app {
   position: relative;
   z-index: 1;
-  width: min(440px, calc(100% - 28px));
+  width: min(460px, calc(100% - 28px));
   margin: 0 auto;
   min-height: 100dvh;
   padding: max(20px, env(safe-area-inset-top)) 0
@@ -97,7 +97,13 @@ input {
   animation: rise 420ms ease both;
 }
 
-.screen[hidden] {
+#screen-start.is-active,
+#screen-over.is-active {
+  justify-content: center;
+  min-height: calc(100dvh - 44px);
+}
+
+[hidden] {
   display: none !important;
 }
 
