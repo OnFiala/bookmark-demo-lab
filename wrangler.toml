@@ -1,0 +1,12 @@
+# Focus Lab — Flash Focus
+# Static SPA for Cloudflare Workers (assets) and Pages (build → dist).
+
+name = "focus-lab"
+compatibility_date = "2026-09-14"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+
+[observability]
+enabled = true

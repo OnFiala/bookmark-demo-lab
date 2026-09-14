@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07080c" />
+    <meta
+      name="description"
+      content="Flash Focus — a 90-second reaction drill from Focus Lab, the one-person operator toolkit."
+    />
+    <title>Flash Focus — Focus Lab</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true">
+      <div class="bg-glow"></div>
+      <div class="bg-grid"></div>
+    </div>
+
+    <main id="app">
+      <section id="screen-start" class="screen is-active" aria-label="Start">
+        <header class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Focus Lab</span>
+          <span class="brand-tag">operator toolkit</span>
+        </header>
+
+        <div class="hero">
+          <p class="eyebrow">Drill 09 · reaction</p>
+          <h1>Flash Focus</h1>
+          <p class="lede">
+            A 90-second timing drill. Wait for the flash. Tap as fast as you
+            can. Miss and the round dies. People actually play this — then they
+            screenshot the score.
+          </p>
+        </div>
+
+        <ol class="howto">
+          <li><strong>Hold</strong> until the target ignites.</li>
+          <li><strong>Tap</strong> the instant it flashes.</li>
+          <li><strong>Survive</strong> 12 rounds. Three misses and you’re out.</li>
+        </ol>
+
+        <div class="best-chip" id="best-chip" hidden>
+          <span>Personal best</span>
+          <strong id="best-score">—</strong>
+        </div>
+
+        <button type="button" class="cta" id="btn-start">Enter the drill</button>
+        <p class="fine">No account. No API keys. About 1–3 minutes.</p>
+      </section>
+
+      <section id="screen-play" class="screen" aria-label="Play" hidden>
+        <header class="hud">
+          <div class="stat">
+            <span>Score</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="stat">
+            <span>Streak</span>
+            <strong id="hud-streak">0</strong>
+          </div>
+          <div class="stat">
+            <span>Round</span>
+            <strong id="hud-round">1/12</strong>
+          </div>
+          <div class="stat lives" aria-label="Lives">
+            <span>Lives</span>
+            <strong id="hud-lives">●●●</strong>
+          </div>
+        </header>
+
+        <button type="button" class="arena" id="arena" aria-label="Reaction target">
+          <span class="ring ring-outer"></span>
+          <span class="ring ring-mid"></span>
+          <span class="target" id="target">
+            <span class="target-core"></span>
+          </span>
+          <span class="prompt" id="prompt">Hold…</span>
+        </button>
+
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+      </section>
+
+      <section id="screen-over" class="screen" aria-label="Score" hidden>
+        <header class="brand compact">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Focus Lab</span>
+        </header>
+
+        <article class="score-card" id="score-card">
+          <p class="card-kicker">FLASH FOCUS · SCORE CARD</p>
+          <p class="rank" id="card-rank">Operator</p>
+          <p class="big-score" id="card-score">0</p>
+          <dl class="metrics">
+            <div>
+              <dt>Best streak</dt>
+              <dd id="card-streak">0</dd>
+            </div>
+            <div>
+              <dt>Avg reaction</dt>
+              <dd id="card-avg">—</dd>
+            </div>
+            <div>
+              <dt>Hits</dt>
+              <dd id="card-hits">0/12</dd>
+            </div>
+          </dl>
+          <p class="card-foot">Beat this. Then steal the operator toolkit.</p>
+        </article>
+
+        <form class="waitlist" id="waitlist-form">
+          <label for="email">Unlock Focus Lab (waitlist)</label>
+          <div class="row">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              placeholder="you@studio.com"
+              required
+            />
+            <button type="submit" class="cta small">Join</button>
+          </div>
+          <p class="form-hint" id="form-hint">
+            Client-side only. Saved on this device. No backend.
+          </p>
+        </form>
+
+        <div class="confirm" id="waitlist-confirm" hidden>
+          <p class="confirm-title">You’re on the waitlist.</p>
+          <p class="confirm-body">
+            We’ll treat this as a founder-operator ping. Focus Lab is the
+            one-person toolkit — capture, prioritize, ship.
+          </p>
+        </div>
+
+        <div class="over-actions">
+          <button type="button" class="ghost" id="btn-share">Copy score line</button>
+          <button type="button" class="cta" id="btn-again">Run it back</button>
+        </div>
+        <p class="share-status" id="share-status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
