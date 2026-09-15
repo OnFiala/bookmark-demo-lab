@@ -1,11 +1,13 @@
-# Focus Lab — Flash Focus
-# Static SPA for Cloudflare Workers (assets) and Pages (build → dist).
+# Bookmark Demo Lab
+# Static assets for Cloudflare Workers and Pages (Vite build → dist).
+# Root: Flash Focus. Sibling: /demos/dynamic-island/
 
 name = "focus-lab"
-compatibility_date = "2026-09-14"
+compatibility_date = "2026-09-15"
 
 [assets]
 directory = "./dist"
+html_handling = "auto-trailing-slash"
 not_found_handling = "single-page-application"
 
 [observability]
