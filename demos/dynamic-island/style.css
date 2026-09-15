@@ -2,7 +2,7 @@
   --ink: #f5f5f7;
   --muted: rgba(245, 245, 247, 0.62);
   --studio: #07080c;
-  --glass: rgba(22, 22, 24, 0.72);
+  --glass: rgba(22, 22, 24, 0.88);
   --glass-2: rgba(28, 28, 32, 0.55);
   --line: rgba(255, 255, 255, 0.12);
   --blue: #5ac8fa;
@@ -169,15 +169,15 @@ h1 {
 
 .globe .land {
   position: absolute;
-  inset: 18% 22% 28% 24%;
+  left: 20%;
+  right: 16%;
+  top: 50%;
+  height: 30%;
   background:
-    radial-gradient(18% 22% at 48% 38%, #c9a36a 0 70%, transparent 71%),
-    radial-gradient(28% 34% at 58% 52%, #b89058 0 60%, transparent 61%),
-    radial-gradient(16% 18% at 62% 30%, #d7b07a 0 65%, transparent 66%),
-    radial-gradient(22% 16% at 42% 28%, #3f8a4a 0 55%, transparent 56%),
-    radial-gradient(14% 20% at 70% 44%, #d2b48c 0 58%, transparent 59%);
-  filter: blur(0.4px) saturate(1.05);
-  opacity: 0.92;
+    radial-gradient(ellipse 42% 70% at 48% 40%, #c9ad7a 0 42%, transparent 43%),
+    radial-gradient(ellipse 50% 80% at 62% 58%, #b89058 0 40%, transparent 41%);
+  filter: blur(3px) saturate(1.1);
+  opacity: 0.78;
 }
 
 .globe .glow {
@@ -453,6 +453,12 @@ h1 {
     opacity: 0;
     transform: translateY(12px) scale(0.98);
   }
+}
+
+html[data-shot] .card,
+html[data-shot] .island {
+  animation: none !important;
+  transition: none !important;
 }
 
 .card-top {

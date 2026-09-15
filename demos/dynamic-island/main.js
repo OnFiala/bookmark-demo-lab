@@ -65,7 +65,10 @@ function formatHms(totalSeconds) {
   return `${m}:${pad(sec)}`;
 }
 
+let skipDelays = false;
+
 function wait(ms) {
+  if (skipDelays) return Promise.resolve();
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
@@ -323,3 +326,31 @@ document.getElementById("btn-camera").addEventListener("click", () => {
 tickLockClock();
 window.setInterval(tickLockClock, 1000);
 setIsland("idle");
+
+async function applyShot() {
+  const shot = new URLSearchParams(window.location.search).get("shot");
+  if (!shot) return;
+  document.documentElement.dataset.shot = shot;
+  if (shot === "expanded") {
+    setIsland("expanded", {
+      kind: "location",
+      status: "Checking location…",
+      clock: "",
+    });
+    log("Bruce is checking location…");
+    return;
+  }
+  if (shot === "live") {
+    skipDelays = true;
+    busy = false;
+    await runLive();
+    const title = islandStatus.textContent;
+    setIsland("expanded", {
+      kind: "live",
+      status: title,
+    });
+    skipDelays = false;
+  }
+}
+
+applyShot();
