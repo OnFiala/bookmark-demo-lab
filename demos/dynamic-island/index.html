@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05060a" />
+    <meta
+      name="description"
+      content="Lock-screen mock: Dynamic Island and Live Activities that a demo agent can drive. No real permissions."
+    />
+    <title>Lock Screen Lab — Dynamic Island</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="studio">
+      <header class="studio-head">
+        <p class="kicker">Bookmark → Demo Lab</p>
+        <h1>Lock Screen Lab</h1>
+        <p class="lede">
+          A polished iPhone lock screen the agent can drive — Dynamic Island,
+          Live Activities, mock location, mock alarms. Inspired by
+          <a
+            href="https://x.com/mortenjust/status/2093378536606216210"
+            rel="noopener noreferrer"
+            >@mortenjust</a
+          >.
+        </p>
+      </header>
+
+      <div class="stage">
+        <div class="phone" id="phone">
+          <span class="side-btn mute" aria-hidden="true"></span>
+          <span class="side-btn vol-up" aria-hidden="true"></span>
+          <span class="side-btn vol-down" aria-hidden="true"></span>
+          <span class="side-btn power" aria-hidden="true"></span>
+
+          <div class="screen" id="screen">
+            <div class="wallpaper" aria-hidden="true">
+              <div class="stars"></div>
+              <div class="globe">
+                <div class="land"></div>
+                <div class="glow"></div>
+              </div>
+              <div class="atmosphere"></div>
+            </div>
+            <div class="flash-veil" id="flash-veil" aria-hidden="true"></div>
+            <div class="shutter" id="shutter" aria-hidden="true"></div>
+
+            <button
+              type="button"
+              class="island"
+              id="island"
+              data-state="idle"
+              aria-expanded="false"
+              aria-label="Dynamic Island"
+            >
+              <span class="island-compact">
+                <span class="island-lead" id="island-lead" aria-hidden="true">
+                  <span class="glyph" id="island-lead-glyph"></span>
+                </span>
+                <span class="island-gap" aria-hidden="true"></span>
+                <span class="island-trail" id="island-trail"></span>
+              </span>
+              <span class="island-expanded">
+                <span class="island-app">
+                  <span class="spark" aria-hidden="true"></span>
+                  <span>Bruce</span>
+                  <span class="island-clock" id="island-clock"></span>
+                </span>
+                <span class="island-status" id="island-status"
+                  >Ready when you are</span
+                >
+              </span>
+            </button>
+
+            <div class="lock-time">
+              <p class="date" id="lock-date">Tuesday, 15 September</p>
+              <p class="time" id="lock-time">09:41</p>
+            </div>
+
+            <div
+              class="live-stack"
+              id="live-stack"
+              aria-live="polite"
+              aria-label="Live Activities"
+            ></div>
+
+            <div class="lock-dock">
+              <button
+                type="button"
+                class="round-btn"
+                id="btn-flashlight"
+                aria-pressed="false"
+                aria-label="Flashlight"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M9 2h6l1 5H8l1-5zm-1 7h8v2.2L14 14v8h-4v-8l-2-2.8V9z"
+                  />
+                </svg>
+              </button>
+              <p class="focus-chip" id="focus-chip">
+                <span class="focus-ico" aria-hidden="true"></span>
+                Work
+              </p>
+              <button
+                type="button"
+                class="round-btn"
+                id="btn-camera"
+                aria-label="Camera shutter (demo flash)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M9 4h2l1-1h4l1 1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4zm3 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="home-bar" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <aside class="controls" aria-label="Agent actions">
+          <p class="controls-kicker">Agent actions</p>
+          <h2>Drive the lock screen</h2>
+          <p class="controls-copy">
+            Client-side only. Mock GPS and timers — no location permission, no
+            notifications.
+          </p>
+          <div class="actions">
+            <button type="button" class="action" id="act-location">
+              <span class="action-ico loc" aria-hidden="true"></span>
+              <span>
+                <strong>Request location</strong>
+                <em>Island expands · mock pin</em>
+              </span>
+            </button>
+            <button type="button" class="action" id="act-alarm">
+              <span class="action-ico alarm" aria-hidden="true"></span>
+              <span>
+                <strong>Set alarm</strong>
+                <em>Standup reminder card</em>
+              </span>
+            </button>
+            <button type="button" class="action" id="act-live">
+              <span class="action-ico live" aria-hidden="true"></span>
+              <span>
+                <strong>Start Live Activity</strong>
+                <em>Leave-by countdown + ETA</em>
+              </span>
+            </button>
+          </div>
+          <button type="button" class="ghost" id="act-clear">Clear lock screen</button>
+          <p class="agent-log" id="agent-log" aria-live="polite">
+            Bruce is idle. Tap an action, or tap the island.
+          </p>
+          <a class="back" href="/">← Flash Focus (sibling demo)</a>
+        </aside>
+      </div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

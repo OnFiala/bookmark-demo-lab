@@ -2,6 +2,29 @@
 
 Daily X-bookmark demos for ofops/Bruce Demo Lab pilot.
 
+Two sibling demos share one Vite + Cloudflare Workers/Pages static build:
+
+| Demo | Path | Bookmark |
+| --- | --- | --- |
+| Focus Lab — Flash Focus | [`/`](/) | [Greg Isenberg prompt #9](https://x.com/gregisenberg/status/2095854071580156338) |
+| Lock Screen Lab — Dynamic Island | [`/demos/dynamic-island/`](/demos/dynamic-island/) | [@mortenjust lock-screen agents](https://x.com/mortenjust/status/2093378536606216210) |
+
+No API keys. No paid APIs. No backend. No secrets.
+
+## Lock Screen Lab — Dynamic Island
+
+Inspiration: [Morten Just](https://x.com/mortenjust/status/2093378536606216210) giving Grok bots free rein on an iPhone lock screen (location, alarms, Live Activities, Dynamic Island UI).
+
+**What you get:** a mobile-first phone mock with a collapsing/expanding Dynamic Island, Live Activity cards, and three client-side agent actions (mock GPS, mock alarm, commute countdown). No real permissions.
+
+Open `/demos/dynamic-island/` after `npm run dev`.
+
+Screenshots:
+
+- `artifacts/dynamic-island-collapsed.png`
+- `artifacts/dynamic-island-expanded.png`
+- `artifacts/dynamic-island-live-activity.png`
+
 ## Pilot demo: Focus Lab — Flash Focus
 
 Inspiration: [Greg Isenberg prompt #9](https://x.com/gregisenberg/status/2095854071580156338) — a game people would actually play for ~5 minutes as a lead magnet.
@@ -11,7 +34,7 @@ Inspiration: [Greg Isenberg prompt #9](https://x.com/gregisenberg/status/2095854
 **Lead capture:** email form after game over (client-side `localStorage` only).  
 **Share hook:** screenshot-ready score card + copyable score line.
 
-No API keys. No paid APIs. No backend.
+A small Demo Lab link on the start screen points at the lock-screen sibling.
 
 ### Local
 
@@ -21,6 +44,9 @@ npm run dev
 ```
 
 Open the URL Vite prints (usually `http://localhost:5173`).
+
+- Flash Focus: `/`
+- Lock Screen Lab: `/demos/dynamic-island/`
 
 ### Build (Pages / Workers output)
 
@@ -46,12 +72,12 @@ npm run deploy
 
 Config in this repo:
 
-- `wrangler.toml` — Workers **static assets** from `./dist`, SPA `not_found_handling`
-- `npm run build` → `dist` (also valid as a **Pages** build output)
-- `public/_redirects` — Pages SPA fallback
+- `wrangler.toml` — Workers **static assets** from `./dist`, HTML trailing-slash handling, SPA `not_found_handling` for unknown paths
+- `npm run build` → `dist` (also valid as a **Pages** build output; multi-page: root + `demos/dynamic-island/`)
+- `public/_redirects` — Pages helper for `/demos/dynamic-island` (no catch-all SPA rewrite, so sibling paths stay real files)
 - `public/_headers` — basic security headers for Pages
 
-**Remaining Owner step:** connect this GitHub repo in the Cloudflare dashboard. The agent cannot finish that without the Owner’s Cloudflare account.
+**Remaining Owner step:** connect this GitHub repo in the Cloudflare dashboard. The agent cannot finish that without the Owner’s Cloudflare account. Until then there is no hosted preview URL.
 
 #### Option A — Workers git integration (recommended)
 
@@ -76,14 +102,20 @@ Pages then gives:
 
 - Production: `https://<project>.pages.dev` from `main`
 - Unique preview per deploy: `https://<hash>.<project>.pages.dev`
-- Branch alias: `https://<branch>.<project>.pages.dev` (slashes become hyphens, so `demo/focus-lab-reaction` → `demo-focus-lab-reaction.<project>.pages.dev`)
+- Branch alias: `https://<branch>.<project>.pages.dev` (slashes become hyphens, so `cursor/dynamic-island-lock-screen-e320` → `cursor-dynamic-island-lock-screen-e320.<project>.pages.dev`)
 
 See [Pages preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
 
 ### Visual QA screenshots
 
-After a playthrough, stills live under `artifacts/`:
+Flash Focus stills:
 
 - `artifacts/start-screen.png`
 - `artifacts/mid-game.png`
 - `artifacts/score-email-capture.png`
+
+Lock Screen Lab stills:
+
+- `artifacts/dynamic-island-collapsed.png`
+- `artifacts/dynamic-island-expanded.png`
+- `artifacts/dynamic-island-live-activity.png`
