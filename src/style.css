@@ -235,6 +235,22 @@ input {
   font-size: 0.82rem;
 }
 
+.lab-nav {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.lab-nav a {
+  color: var(--lime);
+  text-decoration: none;
+}
+
+.lab-nav a:hover {
+  text-decoration: underline;
+}
+
 .hud {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
