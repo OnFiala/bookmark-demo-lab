@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07080c" />
+    <meta
+      name="description"
+      content="Yeet fake git worktrees out of a dark Codex-like sidebar. Undo. Reseed. No APIs."
+    />
+    <title>Worktree Yeeter — Bookmark Demo Lab</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="studio">
+      <header class="studio-head">
+        <p class="kicker">Bookmark → Demo Lab</p>
+        <h1>Worktree Yeeter</h1>
+        <p class="lede">
+          A dark Codex-like sidebar of fake git worktrees. Tap
+          <strong>YEET</strong>, swipe a row, or press
+          <kbd>Y</kbd>. Inspired by
+          <a
+            href="https://x.com/NicolasZu/status/2091176514603659321"
+            rel="noopener noreferrer"
+            >@NicolasZu</a
+          >.
+        </p>
+      </header>
+
+      <div class="stage">
+        <section class="codex" aria-label="Codex worktrees">
+          <header class="chrome">
+            <div class="traffic" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <p class="chrome-title">codex · worktrees</p>
+            <p class="chrome-count" id="chrome-count">6 live</p>
+          </header>
+
+          <div class="toolbar">
+            <p class="quote" id="quote">
+              There is something satisfying about yeeting worktrees in Codex
+            </p>
+            <div class="toolbar-actions">
+              <button type="button" class="ghost" id="btn-undo" disabled>
+                Undo
+              </button>
+              <button type="button" class="ghost danger" id="btn-yeet-all">
+                Yeet all
+              </button>
+            </div>
+          </div>
+
+          <div class="list-wrap">
+            <ul class="trees" id="trees" role="list"></ul>
+            <div class="empty" id="empty" hidden>
+              <div class="empty-burst" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <p class="empty-kicker">∅ worktrees</p>
+              <h2>All yeeted.</h2>
+              <p>
+                Disk space reclaimed. Agent tasks evaporated. The sidebar is a
+                quiet void.
+              </p>
+              <button type="button" class="cta" id="btn-reseed">
+                Reseed worktrees
+              </button>
+            </div>
+          </div>
+
+          <footer class="hintbar">
+            <span>↑↓ select</span>
+            <span><kbd>Y</kbd> yeet</span>
+            <span><kbd>U</kbd> undo</span>
+            <span><kbd>R</kbd> reseed</span>
+            <span class="hint-swipe">swipe a row</span>
+          </footer>
+        </section>
+      </div>
+
+      <p class="lab-nav">
+        Demo Lab ·
+        <a href="/">Flash Focus</a>
+      </p>
+    </div>
+
+    <div class="toast" id="toast" hidden role="status" aria-live="polite">
+      <span id="toast-text">Yeeted</span>
+      <button type="button" id="toast-undo">Undo</button>
+    </div>
+
+    <div class="poof-layer" id="poof-layer" aria-hidden="true"></div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

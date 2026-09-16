@@ -1,1 +1,3 @@
-/*    /index.html   200
+# No SPA catch-all. Flash Focus is a single HTML file; sibling demos
+# live as real files under /demos/*.
+/demos/worktree-yeeter  /demos/worktree-yeeter/index.html  200

@@ -2,6 +2,32 @@
 
 Daily X-bookmark demos for ofops/Bruce Demo Lab pilot.
 
+Sibling demos share one Vite + Cloudflare Workers/Pages static build:
+
+| Demo | Path | Bookmark |
+| --- | --- | --- |
+| Focus Lab — Flash Focus | [`/`](/) | [Greg Isenberg prompt #9](https://x.com/gregisenberg/status/2095854071580156338) |
+| Worktree Yeeter | [`/demos/worktree-yeeter/`](/demos/worktree-yeeter/) | [@NicolasZu yeeting worktrees](https://x.com/NicolasZu/status/2091176514603659321) |
+
+No API keys. No paid APIs. No backend. No secrets.
+
+## Worktree Yeeter
+
+Inspiration: [NicolasZu](https://x.com/NicolasZu/status/2091176514603659321) — “There is something satisfying about yeeting worktrees in Codex.”
+
+**What you get:** a dark Codex-like sidebar of fake git worktrees (name, branch, path, status). Primary action is **YEET**: the row flies off with a poof. Undo restores the last yeet. Empty state + **Reseed** after the list is gone.
+
+Open `/demos/worktree-yeeter/` after `npm run dev`.
+
+- Tap **YEET** or swipe a row
+- Keyboard: `↑`/`↓` select, `Y` yeet, `U` undo, `R` reseed
+
+Screenshots:
+
+- `artifacts/worktree-yeeter-list.png`
+- `artifacts/worktree-yeeter-yeet.png`
+- `artifacts/worktree-yeeter-empty.png`
+
 ## Pilot demo: Focus Lab — Flash Focus
 
 Inspiration: [Greg Isenberg prompt #9](https://x.com/gregisenberg/status/2095854071580156338) — a game people would actually play for ~5 minutes as a lead magnet.
@@ -11,7 +37,7 @@ Inspiration: [Greg Isenberg prompt #9](https://x.com/gregisenberg/status/2095854
 **Lead capture:** email form after game over (client-side `localStorage` only).  
 **Share hook:** screenshot-ready score card + copyable score line.
 
-No API keys. No paid APIs. No backend.
+A small Demo Lab link on the start screen points at Worktree Yeeter.
 
 ### Local
 
@@ -21,6 +47,15 @@ npm run dev
 ```
 
 Open the URL Vite prints (usually `http://localhost:5173`).
+
+- Flash Focus: `/`
+- Worktree Yeeter: `/demos/worktree-yeeter/`
+
+Optional Wrangler preview of the production-style `dist/` build (after `npm run build`):
+
+```bash
+npx wrangler dev
+```
 
 ### Build (Pages / Workers output)
 
@@ -40,18 +75,18 @@ Optional deploy from a machine already logged into Cloudflare:
 npm run deploy
 ```
 
-(`wrangler deploy` after `vite build`. Owner must run `wrangler login` — this repo does not store credentials.)
+(`wrangler deploy` after `vite build`. Owner must run `wrangler login` — this repo does not store credentials. Do not publish this branch to a production domain.)
 
 ### Cloudflare: per-branch / PR preview URLs
 
 Config in this repo:
 
-- `wrangler.toml` — Workers **static assets** from `./dist`, SPA `not_found_handling`
-- `npm run build` → `dist` (also valid as a **Pages** build output)
-- `public/_redirects` — Pages SPA fallback
+- `wrangler.toml` — Workers **static assets** from `./dist`, HTML trailing-slash handling, SPA `not_found_handling` for unknown paths
+- `npm run build` → `dist` (also valid as a **Pages** build output; multi-page: root + `demos/worktree-yeeter/`)
+- `public/_redirects` — Pages helper for `/demos/worktree-yeeter` (no catch-all SPA rewrite, so sibling paths stay real files)
 - `public/_headers` — basic security headers for Pages
 
-**Remaining Owner step:** connect this GitHub repo in the Cloudflare dashboard. The agent cannot finish that without the Owner’s Cloudflare account.
+**Remaining Owner step:** connect this GitHub repo in the Cloudflare dashboard. The agent cannot finish that without the Owner’s Cloudflare account. Until then there is no hosted preview URL. Do not point production at this PR.
 
 #### Option A — Workers git integration (recommended)
 
@@ -76,14 +111,20 @@ Pages then gives:
 
 - Production: `https://<project>.pages.dev` from `main`
 - Unique preview per deploy: `https://<hash>.<project>.pages.dev`
-- Branch alias: `https://<branch>.<project>.pages.dev` (slashes become hyphens, so `demo/focus-lab-reaction` → `demo-focus-lab-reaction.<project>.pages.dev`)
+- Branch alias: `https://<branch>.<project>.pages.dev` (slashes become hyphens)
 
 See [Pages preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
 
 ### Visual QA screenshots
 
-After a playthrough, stills live under `artifacts/`:
+Flash Focus stills:
 
 - `artifacts/start-screen.png`
 - `artifacts/mid-game.png`
 - `artifacts/score-email-capture.png`
+
+Worktree Yeeter stills:
+
+- `artifacts/worktree-yeeter-list.png`
+- `artifacts/worktree-yeeter-yeet.png`
+- `artifacts/worktree-yeeter-empty.png`
