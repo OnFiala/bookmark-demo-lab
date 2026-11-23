@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c100e" />
+    <meta
+      name="description"
+      content="Týdenní obsazenost posilovny, tři klidné sloty pro skupinové lekce a dvě špičky, kde přidat lidi na směnu. Jen vymyšlená ukázková data."
+    />
+    <title>Plánovač špiček posilovny</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141a16'/%3E%3Cpath d='M6 22h4v-8H6zm8 0h4V8h-4zm8 0h4v-5h-4z' fill='%23dff56a'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#18211b" />
+            <path d="M7 26h4V16H7zm8 0h4V8h-4zm8 0h4v-7h-4z" fill="#dff56a" />
+          </svg>
+          <div>
+            <p class="kicker">Provoz sálu · vymyšlená data</p>
+            <h1>Plánovač špiček</h1>
+          </div>
+        </div>
+        <p class="lede">
+          Nastavte otevírací dobu, kapacitu a hrubý profil návštěv. Mapa týdne,
+          tři klidné sloty pro lekce a dvě špičky pro posilu směny se přepočítají
+          hned. Inspirováno rozvrhem velké městské posilovny, bez reálných čísel.
+        </p>
+      </header>
+
+      <div class="layout">
+        <section class="panel setup" aria-labelledby="setup-title">
+          <h2 id="setup-title">Předvolby a kapacita</h2>
+          <p class="status" id="preset-status">Předvolba: Posilovna centrum</p>
+          <div class="presets" role="group" aria-label="Předvolby provozu">
+            <button type="button" class="preset" id="preset-centrum" data-preset="centrum" aria-pressed="true">
+              <strong>Posilovna centrum</strong>
+              <span>Velká plocha. Ráno dojíždění, večer nával.</span>
+            </button>
+            <button type="button" class="preset" id="preset-studio" data-preset="studio" aria-pressed="false">
+              <strong>Studio</strong>
+              <span>Malý sál. Dopolední lekce a sobotní workshop.</span>
+            </button>
+          </div>
+
+          <div class="hours">
+            <label class="field" for="open-hour">Od
+              <select id="open-hour"></select>
+            </label>
+            <label class="field" for="close-hour">Do
+              <select id="close-hour"></select>
+            </label>
+          </div>
+          <p class="hint" id="hours-hint">Otevřeno 16 hodin denně.</p>
+
+          <label class="slider-row" for="capacity">
+            <span class="slider-name">Kapacita sálu</span>
+            <input id="capacity" type="range" min="8" max="180" step="1" value="110" />
+            <output id="capacity-out" for="capacity">110 míst</output>
+          </label>
+        </section>
+
+        <section class="stage" aria-label="Týdenní obsazenost a návrhy">
+          <section class="panel heat-panel" aria-labelledby="heat-title">
+            <div class="heat-head">
+              <div>
+                <h2 id="heat-title">Týdenní obsazenost</h2>
+                <p class="note" id="heat-note">
+                  Číslo je odhad lidí, barva podíl kapacity. Limetový rámeček označuje lekci, oranžový posilu směny.
+                </p>
+              </div>
+              <p class="span" id="heat-span">16 hodin × 7 dní</p>
+            </div>
+            <ul class="legend" aria-label="Stupnice obsazenosti">
+              <li class="t0">do 25 %</li>
+              <li class="t1">do 45 %</li>
+              <li class="t2">do 65 %</li>
+              <li class="t3">do 85 %</li>
+              <li class="t4">nad 85 %</li>
+            </ul>
+            <div class="stats" id="stats">
+              <p id="stat-avg">Průměr týdne</p>
+              <p id="stat-quiet">Nejvolnější hodina</p>
+              <p id="stat-peak">Nejplnější hodina</p>
+            </div>
+            <div class="heat-scroll">
+              <table class="heat" id="heat">
+                <caption class="sr-only">
+                  Obsazenost po hodinách od pondělí do neděle v otevírací době
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="sr-only">Hodina</span></th>
+                    <th scope="col">Po</th>
+                    <th scope="col">Út</th>
+                    <th scope="col">St</th>
+                    <th scope="col">Čt</th>
+                    <th scope="col">Pá</th>
+                    <th scope="col">So</th>
+                    <th scope="col">Ne</th>
+                  </tr>
+                </thead>
+                <tbody id="heat-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel suggest-panel" aria-labelledby="suggest-title" aria-live="polite">
+            <h2 class="sr-only" id="suggest-title">Návrhy slotů</h2>
+            <div class="suggest-grid">
+              <div>
+                <h3>Klidné sloty pro lekce</h3>
+                <p class="note">Tři nejvolnější hodiny v různých dnech. Sem patří skupinová lekce.</p>
+                <ol id="quiet-list"></ol>
+              </div>
+              <div>
+                <h3>Špičky pro posílení směny</h3>
+                <p class="note">Dvě nejplnější hodiny. Sem dejte dalšího člověka.</p>
+                <ol id="peak-list"></ol>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="panel profile" aria-labelledby="profile-title">
+          <h2 id="profile-title">Hodinový profil návštěv</h2>
+          <p class="note">Jak plno bývá v části dne, než se započte síla dne.</p>
+          <div id="band-list">
+            <label class="slider-row" for="band-rano">
+              <span class="slider-name">Ráno <small>do 9:00</small></span>
+              <input id="band-rano" type="range" min="5" max="100" step="1" value="70" data-band="rano" />
+              <output id="band-rano-out" for="band-rano">70 %</output>
+            </label>
+            <label class="slider-row" for="band-dopoledne">
+              <span class="slider-name">Dopoledne <small>9–12</small></span>
+              <input id="band-dopoledne" type="range" min="5" max="100" step="1" value="32" data-band="dopoledne" />
+              <output id="band-dopoledne-out" for="band-dopoledne">32 %</output>
+            </label>
+            <label class="slider-row" for="band-poledne">
+              <span class="slider-name">Poledne <small>12–14</small></span>
+              <input id="band-poledne" type="range" min="5" max="100" step="1" value="44" data-band="poledne" />
+              <output id="band-poledne-out" for="band-poledne">44 %</output>
+            </label>
+            <label class="slider-row" for="band-odpoledne">
+              <span class="slider-name">Odpoledne <small>14–17</small></span>
+              <input id="band-odpoledne" type="range" min="5" max="100" step="1" value="36" data-band="odpoledne" />
+              <output id="band-odpoledne-out" for="band-odpoledne">36 %</output>
+            </label>
+            <label class="slider-row" for="band-spicka">
+              <span class="slider-name">Podvečer <small>17–20</small></span>
+              <input id="band-spicka" type="range" min="5" max="100" step="1" value="94" data-band="spicka" />
+              <output id="band-spicka-out" for="band-spicka">94 %</output>
+            </label>
+            <label class="slider-row" for="band-vecer">
+              <span class="slider-name">Večer <small>od 20:00</small></span>
+              <input id="band-vecer" type="range" min="5" max="100" step="1" value="50" data-band="vecer" />
+              <output id="band-vecer-out" for="band-vecer">50 %</output>
+            </label>
+          </div>
+
+          <h3 class="subhead">Síla dne</h3>
+          <p class="note">100 % znamená přesně podle hodinového profilu.</p>
+          <div class="day-grid" id="day-list">
+            <label class="day-slider" for="day-0">
+              <span>Po</span>
+              <input id="day-0" type="range" min="40" max="150" step="1" value="100" data-day="0" />
+              <output id="day-0-out" for="day-0">100</output>
+            </label>
+            <label class="day-slider" for="day-1">
+              <span>Út</span>
+              <input id="day-1" type="range" min="40" max="150" step="1" value="96" data-day="1" />
+              <output id="day-1-out" for="day-1">96</output>
+            </label>
+            <label class="day-slider" for="day-2">
+              <span>St</span>
+              <input id="day-2" type="range" min="40" max="150" step="1" value="106" data-day="2" />
+              <output id="day-2-out" for="day-2">106</output>
+            </label>
+            <label class="day-slider" for="day-3">
+              <span>Čt</span>
+              <input id="day-3" type="range" min="40" max="150" step="1" value="101" data-day="3" />
+              <output id="day-3-out" for="day-3">101</output>
+            </label>
+            <label class="day-slider" for="day-4">
+              <span>Pá</span>
+              <input id="day-4" type="range" min="40" max="150" step="1" value="88" data-day="4" />
+              <output id="day-4-out" for="day-4">88</output>
+            </label>
+            <label class="day-slider" for="day-5">
+              <span>So</span>
+              <input id="day-5" type="range" min="40" max="150" step="1" value="76" data-day="5" />
+              <output id="day-5-out" for="day-5">76</output>
+            </label>
+            <label class="day-slider" for="day-6">
+              <span>Ne</span>
+              <input id="day-6" type="range" min="40" max="150" step="1" value="64" data-day="6" />
+              <output id="day-6-out" for="day-6">64</output>
+            </label>
+          </div>
+          <p class="footnote">Všechna čísla jsou vymyšlená. Nejde o data konkrétní posilovny.</p>
+        </section>
+      </div>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
