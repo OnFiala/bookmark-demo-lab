@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Estimate a monthly Responses API bill for Standard, two-hour, and eight-hour background windows from your own token volume and rates."
+    />
+    <title>Background window cost calculator</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <header class="mast">
+        <p class="kicker">Responses API · 17 Nov 2026</p>
+        <h1>Background window cost calculator</h1>
+        <p class="lede">
+          Compare Standard, a two-hour window, and an eight-hour window using
+          the monthly volume and Standard rates you type.
+        </p>
+      </header>
+
+      <div class="layout">
+        <form id="calc" class="panel" autocomplete="off" novalidate>
+          <fieldset>
+            <legend>Monthly volume</legend>
+            <p class="hint" id="volume-hint">Example placeholders. Tokens per month.</p>
+            <div class="pair">
+              <div class="field">
+                <label for="input-tokens">Input tokens</label>
+                <input
+                  id="input-tokens"
+                  name="inputTokens"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 10000000"
+                  aria-describedby="volume-hint"
+                />
+              </div>
+              <div class="field">
+                <label for="output-tokens">Output tokens</label>
+                <input
+                  id="output-tokens"
+                  name="outputTokens"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 2500000"
+                  aria-describedby="volume-hint"
+                />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Standard rates</legend>
+            <p class="hint" id="rate-hint">
+              Example placeholders, not published prices. USD per 1M tokens.
+            </p>
+            <div class="pair">
+              <div class="field">
+                <label for="input-rate">Input, per 1M tokens</label>
+                <input
+                  id="input-rate"
+                  name="inputRate"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 1.00"
+                  aria-describedby="rate-hint"
+                />
+              </div>
+              <div class="field">
+                <label for="output-rate">Output, per 1M tokens</label>
+                <input
+                  id="output-rate"
+                  name="outputRate"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 4.00"
+                  aria-describedby="rate-hint"
+                />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Discount constants</legend>
+            <p class="hint" id="discount-hint">
+              Editable. Published discounts: 30% at 2h, 40% at 8h.
+            </p>
+            <div class="pair">
+              <div class="field">
+                <label for="discount-2h">Two-hour <code>DISCOUNT_2H</code></label>
+                <div class="suffix">
+                  <input
+                    id="discount-2h"
+                    name="discount2h"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    value="30"
+                    aria-describedby="discount-hint"
+                  />
+                  <span aria-hidden="true">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="discount-8h">Eight-hour <code>DISCOUNT_8H</code></label>
+                <div class="suffix">
+                  <input
+                    id="discount-8h"
+                    name="discount8h"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    value="40"
+                    aria-describedby="discount-hint"
+                  />
+                  <span aria-hidden="true">%</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="wait-set">
+            <legend>What can wait?</legend>
+            <div class="wait-head">
+              <label for="wait">Share that is not latency sensitive</label>
+              <output id="wait-out" for="wait">50% can wait</output>
+            </div>
+            <input
+              id="wait"
+              name="wait"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="50"
+              aria-describedby="wait-help"
+            />
+            <p class="hint" id="wait-help">
+              That share is priced at the window discount. The rest stays on
+              your Standard rates.
+            </p>
+          </fieldset>
+
+          <p class="status" id="status" role="status" hidden></p>
+        </form>
+
+        <section class="results" aria-live="polite">
+          <div class="costs">
+            <article class="cost-card">
+              <h2>Standard</h2>
+              <p class="num" id="cost-std">—</p>
+              <p class="save" id="save-std">Baseline bill</p>
+            </article>
+            <article class="cost-card card-2h">
+              <h2>Two-hour</h2>
+              <p class="num" id="cost-2h">—</p>
+              <p class="save" id="save-2h">Save —</p>
+              <p class="meta" id="meta-2h">List −30%</p>
+            </article>
+            <article class="cost-card card-8h">
+              <h2>Eight-hour</h2>
+              <p class="num" id="cost-8h">—</p>
+              <p class="save" id="save-8h">Save —</p>
+              <p class="meta" id="meta-8h">List −40%</p>
+            </article>
+          </div>
+
+          <figure class="chart-wrap">
+            <figcaption id="chart-caption">Monthly cost</figcaption>
+            <ul class="bars" id="chart">
+              <li>
+                <span class="bar-name">Standard</span>
+                <span class="track" aria-hidden="true"><span class="fill fill-std" id="fill-std"></span></span>
+                <span class="bar-amt" id="bar-std">—</span>
+              </li>
+              <li>
+                <span class="bar-name">2-hour <span id="tag-2h">−30%</span></span>
+                <span class="track" aria-hidden="true"><span class="fill fill-2h" id="fill-2h"></span></span>
+                <span class="bar-amt" id="bar-2h">—</span>
+              </li>
+              <li>
+                <span class="bar-name">8-hour <span id="tag-8h">−40%</span></span>
+                <span class="track" aria-hidden="true"><span class="fill fill-8h" id="fill-8h"></span></span>
+                <span class="bar-amt" id="bar-8h">—</span>
+              </li>
+            </ul>
+          </figure>
+
+          <p class="mix" id="mix">
+            Enter monthly tokens and Standard rates to compare the three bills.
+          </p>
+          <p class="rates" id="rates"></p>
+        </section>
+      </div>
+
+      <p class="estimate">
+        Estimate only. The math uses the volume, Standard rates, and discounts
+        you type. It leaves out cached tokens, tools, and any other charges.
+        Check current Responses API terms before you budget.
+      </p>
+    </main>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
