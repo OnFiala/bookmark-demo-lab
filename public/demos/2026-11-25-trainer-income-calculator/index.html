@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kalkulačka příjmu osobního trenéra</title>
+    <meta
+      name="description"
+      content="Ilustrativní kalkulačka hrubého příjmu osobního trenéra v Kč. Nic se neukládá ani neodesílá."
+    />
+    <meta name="theme-color" content="#e7efe8" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d6a4c'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='12' font-family='Georgia,serif' fill='%23f4faf6'%3EK%C4%8D%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">Kč</span>
+          <div>
+            <p class="kicker">Ilustrativní odhad · bez účtu a bez odesílání údajů</p>
+            <h1>Kalkulačka příjmu osobního trenéra</h1>
+          </div>
+        </div>
+        <p class="lede">
+          Sazba, klienti, zrušené hodiny a měsíční náklady. Hned vidíte hrubý
+          příjem, odhad po nákladech a kolik klientů pokryje nájem s pojištěním.
+          Čísla jsou pouze ilustrativní, nejde o daňové poradenství a stránka
+          neukládá žádné osobní údaje.
+        </p>
+      </header>
+
+      <div class="layout">
+        <form id="calc" class="card" autocomplete="off">
+          <h2>Vstupy</h2>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="rate">Hodinová sazba</label>
+              <span class="unit">
+                <input id="rate" type="number" min="200" max="3000" step="10" value="850" inputmode="numeric" />
+                <span>Kč</span>
+              </span>
+            </div>
+            <input id="rate-range" type="range" min="200" max="3000" step="10" value="850" aria-label="Hodinová sazba v korunách" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="clients">Klienti týdně</label>
+              <span class="unit">
+                <input id="clients" type="number" min="1" max="20" step="1" value="8" inputmode="numeric" />
+              </span>
+            </div>
+            <input id="clients-range" type="range" min="1" max="20" step="1" value="8" aria-label="Počet klientů týdně" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="sessions">Tréninky na klienta týdně</label>
+              <span class="unit">
+                <input id="sessions" type="number" min="1" max="7" step="1" value="2" inputmode="numeric" />
+              </span>
+            </div>
+            <input id="sessions-range" type="range" min="1" max="7" step="1" value="2" aria-label="Tréninky na klienta za týden" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="cancel">Míra zrušení</label>
+              <span class="unit">
+                <input id="cancel" type="number" min="0" max="80" step="1" value="10" inputmode="numeric" />
+                <span>%</span>
+              </span>
+            </div>
+            <input id="cancel-range" type="range" min="0" max="80" step="1" value="10" aria-label="Míra zrušení v procentech" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="weeks">Týdny volna za rok</label>
+              <span class="unit">
+                <input id="weeks" type="number" min="0" max="52" step="1" value="4" inputmode="numeric" />
+              </span>
+            </div>
+            <input id="weeks-range" type="range" min="0" max="52" step="1" value="4" aria-label="Týdny volna za rok" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="rent">Nájem tělocvičny měsíčně</label>
+              <span class="unit">
+                <input id="rent" type="number" min="0" max="60000" step="100" value="12000" inputmode="numeric" />
+                <span>Kč</span>
+              </span>
+            </div>
+            <input id="rent-range" type="range" min="0" max="60000" step="100" value="12000" aria-label="Měsíční nájem tělocvičny v korunách" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="insurance">Pojištění měsíčně</label>
+              <span class="unit">
+                <input id="insurance" type="number" min="0" max="8000" step="50" value="400" inputmode="numeric" />
+                <span>Kč</span>
+              </span>
+            </div>
+            <input id="insurance-range" type="range" min="0" max="8000" step="50" value="400" aria-label="Měsíční pojištění v korunách" />
+          </div>
+
+          <button type="button" class="reset" id="reset">Obnovit výchozí</button>
+        </form>
+
+        <section class="card results" aria-labelledby="results-title">
+          <h2 id="results-title">Výsledky</h2>
+          <div class="stats">
+            <article class="stat">
+              <h3>Měsíční hrubý příjem</h3>
+              <p class="figure" id="gross-month">—</p>
+            </article>
+            <article class="stat">
+              <h3>Roční hrubý příjem</h3>
+              <p class="figure" id="gross-year">—</p>
+            </article>
+            <article class="stat">
+              <h3>Odhad po nákladech / měsíc</h3>
+              <p class="figure" id="net-month">—</p>
+            </article>
+            <article class="stat">
+              <h3>Odhad po nákladech / rok</h3>
+              <p class="figure" id="net-year">—</p>
+            </article>
+          </div>
+
+          <article class="breakeven" id="breakeven">
+            <div>
+              <h3>Bod zvratu</h3>
+              <p class="be-note" id="be-note">Kolik klientů týdně pokryje nájem a pojištění.</p>
+            </div>
+            <p class="be-value"><span id="be-count">—</span> <span id="be-unit">klientů</span></p>
+          </article>
+
+          <div class="chart-block">
+            <h3 id="chart-heading">Měsíční hrubý příjem podle počtu klientů</h3>
+            <svg id="chart" class="chart" viewBox="0 0 640 228" role="img" aria-labelledby="chart-heading"></svg>
+            <ul class="legend">
+              <li><span class="swatch below"></span> Pod náklady</li>
+              <li><span class="swatch above"></span> Nad náklady</li>
+              <li><span class="swatch current"></span> Váš počet klientů</li>
+              <li><span class="swatch line"></span> Nájem + pojištění</li>
+            </ul>
+            <p class="assumption" id="assumption"></p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="foot">
+        <p>
+          Námět z praxe osobního trenéra v Česku, v duchu akreditovaných kurzů
+          jako Fitness Institut. Nejde o jejich oficiální nástroj. Daně, odvody
+          ani dojíždění tu nejsou. Žádná osobní data, žádné volání ven.
+        </p>
+      </footer>
+    </div>
+    <noscript>
+      <p class="noscript">Pro živý přepočet je potřeba JavaScript. Stránka ani tak nic neodesílá.</p>
+    </noscript>
+    <script src="./app.js"></script>
+  </body>
+</html>
