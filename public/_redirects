@@ -1,1 +1,2 @@
-/*    /index.html   200
+# Catch-all SPA rewrite removed so /demos/* are served as static files.
+# Workers SPA fallback stays in wrangler.toml (not_found_handling).
