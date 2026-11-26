@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3efe6" />
+    <meta
+      name="description"
+      content="Paste an agent SKILL.md and score whether another agent can tell when to run it and follow the steps."
+    />
+    <title>SKILL.md Linter</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1915'/%3E%3Cpath d='M8 16.5l5 5 11-12' fill='none' stroke='%23f3efe6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="linter.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">SK</span>
+          <div>
+            <p class="kicker">Agent skills</p>
+            <h1>SKILL.md Linter</h1>
+          </div>
+        </div>
+        <p class="lede">
+          Paste an agent skill. Get a score and the checklist that decides
+          whether another agent will trigger it and follow it.
+        </p>
+      </header>
+
+      <main class="layout">
+        <section class="editor-panel" aria-label="Skill editor">
+          <div class="panel-bar">
+            <label class="field-label" for="skill">SKILL.md</label>
+            <div class="actions">
+              <button type="button" id="load-good">Load example</button>
+              <button type="button" class="ghost" id="load-bad">Load bad example</button>
+              <button type="button" class="ghost" id="clear">Clear</button>
+            </div>
+          </div>
+          <textarea
+            id="skill"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            aria-describedby="meta"
+            placeholder="---&#10;name: your-skill-name&#10;description: Use when the user asks to …&#10;---&#10;&#10;## Steps&#10;&#10;1. First concrete action&#10;2. Second concrete action"
+          ></textarea>
+          <p class="meta" id="meta">Lints as you type. Nothing leaves this browser.</p>
+        </section>
+
+        <section class="results" aria-label="Lint results">
+          <div class="score-block" id="score-block">
+            <div>
+              <p class="score-kicker">Score</p>
+              <p class="score-figure">
+                <span class="score is-low" id="score">0</span><span class="denom">/100</span>
+              </p>
+            </div>
+            <p class="summary" id="summary">Paste a skill, or load an example.</p>
+          </div>
+          <h2 class="visually-hidden">Checklist</h2>
+          <ul class="checks" id="checks"></ul>
+        </section>
+      </main>
+
+      <a class="back" href="/">Focus Lab</a>
+    </div>
+    <script src="linter.js"></script>
+  </body>
+</html>
