@@ -144,11 +144,24 @@ function parseYaml(block) {
         i += 1;
         parts.push(lines[i].trim());
       }
-      const joined = fold ? parts.join(" ") : parts.join("\n");
-      data[key] = joined.replace(/\s+/g, fold ? " " : "\n").trim();
+      // Folded scalars (>) join lines with spaces. Literal scalars (|)
+      // keep each line, including the spaces between words.
+      data[key] = fold
+        ? parts.join(" ").replace(/[ \t]+/g, " ").trim()
+        : parts.join("\n").trim();
       continue;
     }
-    data[key] = unquote(rest);
+    const parts = [unquote(rest)];
+    const closedQuote = /^(['"]).*\1$/.test(rest);
+    if (!closedQuote) {
+      while (i + 1 < lines.length && /^[ \t]+\S/.test(lines[i + 1])) {
+        const next = lines[i + 1].trim();
+        if (next.startsWith("#")) break;
+        i += 1;
+        parts.push(next);
+      }
+    }
+    data[key] = parts.filter((part) => part !== "").join(" ").replace(/[ \t]+/g, " ").trim();
   }
   return data;
 }
@@ -289,6 +302,36 @@ function checkBody(lines) {
   return { pass: true, detail: `Body is ${lines} ${noun} (limit 500).` };
 }
 
+function bulletsInStepsSection(body) {
+  const lines = body.split("\n");
+  let best = 0;
+  let count = 0;
+  let active = false;
+  let sectionLevel = 0;
+  function close() {
+    if (active) best = Math.max(best, count);
+    active = false;
+    count = 0;
+  }
+  for (let i = 0; i < lines.length; i += 1) {
+    const heading = lines[i].match(/^(#{1,4})[ \t]+(.*)$/);
+    if (heading) {
+      const level = heading[1].length;
+      const isSteps = /\b(steps|workflow|procedure|instructions)\b/i.test(heading[2]);
+      if (active && level <= sectionLevel) close();
+      if (!active && isSteps) {
+        active = true;
+        sectionLevel = level;
+        count = 0;
+      }
+      continue;
+    }
+    if (active && /^[ \t]*[-*+][ \t]+\S/.test(lines[i])) count += 1;
+  }
+  close();
+  return best;
+}
+
 function checkSteps(body) {
   const numbered = body.match(/^[ \t]*\d{1,2}[.)][ \t]+\S/gm);
   if (numbered && numbered.length >= 2) {
@@ -298,14 +341,11 @@ function checkSteps(body) {
   if (labeled && labeled.length >= 2) {
     return { pass: true, detail: `Found ${labeled.length} labeled steps.` };
   }
-  const heading = /^#{1,4}[ \t]+[^\n]*\b(steps|workflow|procedure|instructions)\b/im.test(
-    body
-  );
-  const bullets = body.match(/^[ \t]*[-*+][ \t]+\S/gm);
-  if (heading && bullets && bullets.length >= 2) {
+  const bullets = bulletsInStepsSection(body);
+  if (bullets >= 2) {
     return {
       pass: true,
-      detail: `Found ${bullets.length} steps under a steps heading.`,
+      detail: `Found ${bullets} steps under a steps heading.`,
     };
   }
   return {
