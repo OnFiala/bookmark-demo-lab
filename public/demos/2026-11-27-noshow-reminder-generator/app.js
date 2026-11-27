@@ -31,6 +31,9 @@ const VOCATIVE = {
   karel: "karle",
   daniel: "danieli",
   samuel: "samueli",
+  zdeněk: "zdeňku",
+  zbyněk: "zbyňku",
+  luděk: "ludku",
 };
 
 const latest = { h24: "", h2: "", free: "" };
@@ -99,6 +102,12 @@ function matchCase(original, lowerResult) {
 
 function heuristicVocative(name) {
   const lower = name.toLocaleLowerCase("cs");
+  // Fleeting -ěk: Zdeněk → Zdeňku (n softens), Luděk → Ludku. Must run before the plain -k → u rule.
+  if (lower.endsWith("ěk") && lower.length > 3) {
+    const stem = name.slice(0, -2);
+    if (stem.toLocaleLowerCase("cs").endsWith("n")) return stem.slice(0, -1) + "ňku";
+    return stem + "ku";
+  }
   if (lower.endsWith("ek") && lower.length > 3) return name.slice(0, -2) + "ku";
   if (lower.endsWith("a")) return name.slice(0, -1) + "o";
   if (/[eěéiíyýoóuúů]$/iu.test(lower)) return name;
