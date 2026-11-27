@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ebe4d6" />
+    <meta
+      name="description"
+      content="Generátor připomínek k termínu kurzu. Tři texty v češtině pro SMS a WhatsApp: 24 hodin předem, 2 hodiny předem a výzva k uvolnění místa."
+    />
+    <title>Připomínky termínů</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6a4c'/%3E%3Cpath d='M8 16.5l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/demos/2026-11-27-noshow-reminder-generator/styles.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#0f6a4c" />
+            <path
+              d="M10 18.2l5.2 5.2L26.5 12"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div>
+            <p class="eyebrow">Kurzy a zkoušky</p>
+            <h1>Připomínky termínů</h1>
+          </div>
+        </div>
+        <p class="lede">
+          Tři texty v češtině k rezervovanému místu: den předem, dvě hodiny předem
+          a výzva, ať se místo uvolní. Zkopírujte je do SMS nebo WhatsApp.
+        </p>
+      </header>
+
+      <div class="layout">
+        <form id="panel" class="panel" autocomplete="off">
+          <h2>Údaje termínu</h2>
+
+          <div class="field">
+            <label for="course">Název kurzu</label>
+            <input
+              id="course"
+              name="course-demo"
+              type="text"
+              value="Základy výživy"
+              list="course-list"
+              maxlength="80"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="např. Základy výživy"
+            />
+            <datalist id="course-list">
+              <option value="Základy výživy"></option>
+              <option value="Instruktor skupinových lekcí"></option>
+              <option value="Závěrečná zkouška"></option>
+              <option value="Funkční trénink"></option>
+              <option value="První pomoc v tělocvičně"></option>
+            </datalist>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="date">Datum</label>
+              <input
+                id="date"
+                name="date-demo"
+                type="text"
+                inputmode="text"
+                value="4. 12. 2026"
+                placeholder="4. 12. 2026"
+                maxlength="20"
+                spellcheck="false"
+                autocomplete="off"
+              />
+            </div>
+            <div class="field">
+              <label for="time">Čas</label>
+              <input
+                id="time"
+                name="time-demo"
+                type="text"
+                inputmode="text"
+                value="9:00"
+                placeholder="9:00"
+                maxlength="8"
+                spellcheck="false"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="place">Místo</label>
+            <input
+              id="place"
+              name="place-demo"
+              type="text"
+              value="Sál Modřín, Praha"
+              list="place-list"
+              maxlength="80"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="např. Sál Modřín, Praha"
+            />
+            <datalist id="place-list">
+              <option value="Sál Modřín, Praha"></option>
+              <option value="Učebna 2, Brno"></option>
+              <option value="Tělocvična Sportovní 14"></option>
+            </datalist>
+          </div>
+
+          <div class="field">
+            <label for="participant">Křestní jméno účastníka</label>
+            <input
+              id="participant"
+              name="participant-demo"
+              type="text"
+              value="Tereza"
+              maxlength="40"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="words"
+              placeholder="např. Tereza"
+            />
+          </div>
+
+          <fieldset class="tone">
+            <legend>Tón zprávy</legend>
+            <div class="tone-options">
+              <label>
+                <input type="radio" name="tone" value="formal" />
+                Formální
+              </label>
+              <label>
+                <input type="radio" name="tone" value="friendly" checked />
+                Přátelský
+              </label>
+              <label>
+                <input type="radio" name="tone" value="short" />
+                Stručný
+              </label>
+            </div>
+          </fieldset>
+
+          <p class="hint" id="sms-hint">
+            Počítadlo SMS: bez diakritiky platí limit <strong>160 znaků</strong> (GSM-7).
+            Česká diakritika přepne zprávu na Unicode — 70 znaků na první díl a 67 na další.
+          </p>
+          <p class="hint quiet">
+            Fiktivní jména a místa. Text vzniká v prohlížeči a nikam se neodesílá.
+          </p>
+          <button type="button" class="linkish" id="reset">Vrátit ukázku</button>
+        </form>
+
+        <section class="messages" aria-label="Texty zpráv">
+          <article class="card" data-card="h24">
+            <header class="kicker">
+              <h2><span class="idx">01</span>24 hodin předem</h2>
+              <span class="pill" data-pill>—</span>
+            </header>
+            <p class="bubble" data-bubble></p>
+            <div class="meta">
+              <p class="count-main" data-count-main></p>
+              <p class="count-sub" data-count-sub></p>
+              <button type="button" class="copy" data-copy="h24">
+                <span class="copy-label">Kopírovat</span>
+              </button>
+              <div class="meter" aria-hidden="true"><span data-meter></span></div>
+            </div>
+          </article>
+
+          <article class="card" data-card="h2">
+            <header class="kicker">
+              <h2><span class="idx">02</span>2 hodiny předem</h2>
+              <span class="pill" data-pill>—</span>
+            </header>
+            <p class="bubble" data-bubble></p>
+            <div class="meta">
+              <p class="count-main" data-count-main></p>
+              <p class="count-sub" data-count-sub></p>
+              <button type="button" class="copy" data-copy="h2">
+                <span class="copy-label">Kopírovat</span>
+              </button>
+              <div class="meter" aria-hidden="true"><span data-meter></span></div>
+            </div>
+          </article>
+
+          <article class="card" data-card="free">
+            <header class="kicker">
+              <h2><span class="idx">03</span>Nemůžete přijít?</h2>
+              <span class="pill" data-pill>—</span>
+            </header>
+            <p class="bubble" data-bubble></p>
+            <div class="meta">
+              <p class="count-main" data-count-main></p>
+              <p class="count-sub" data-count-sub></p>
+              <button type="button" class="copy" data-copy="free">
+                <span class="copy-label">Kopírovat</span>
+              </button>
+              <div class="meter" aria-hidden="true"><span data-meter></span></div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/demos/2026-11-27-noshow-reminder-generator/app.js"></script>
+  </body>
+</html>

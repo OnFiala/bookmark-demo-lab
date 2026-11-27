@@ -1,1 +1,2 @@
-/*    /index.html   200
+# Do not restore "/*  /index.html  200". That catch-all rewrites /demos/* to the root app.
+# SPA fallback for the Workers deploy is wrangler.toml not_found_handling.
