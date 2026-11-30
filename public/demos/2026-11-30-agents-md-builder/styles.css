@@ -434,6 +434,7 @@ button:focus-visible {
   padding: 0.08em 0.35em;
   border-radius: 5px;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .sheet strong {

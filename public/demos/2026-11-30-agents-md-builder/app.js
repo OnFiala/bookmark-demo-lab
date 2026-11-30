@@ -108,7 +108,19 @@ function oneLine(value) {
 }
 
 function commandText(value) {
-  return oneLine(value).replace(/`/g, "'");
+  return String(value || "").replace(/^\s+|\s+$/g, "");
+}
+
+function codeSpan(value) {
+  var runs = value.match(/`+/g) || [];
+  var longest = 0;
+  for (var i = 0; i < runs.length; i++) {
+    if (runs[i].length > longest) longest = runs[i].length;
+  }
+  var fence = "";
+  for (var n = 0; n < longest + 1; n++) fence += "`";
+  var pad = longest > 0 ? " " : "";
+  return fence + pad + value + pad + fence;
 }
 
 function paragraph(value) {
@@ -131,7 +143,11 @@ function verificationLine(test) {
     return "No test command is set. Ask the user how to verify a change.";
   }
   if (!SHELL_START.test(test)) {
-    return "Before you finish: " + test.replace(/\.$/, "") + ".";
+    var shown = test.replace(/\.$/, "");
+    if (/[`*_\[\]]|\s{2,}/.test(shown)) {
+      return "Before you finish: " + codeSpan(shown) + ".";
+    }
+    return "Before you finish: " + shown + ".";
   }
   return "Run the test command before you finish. If it fails, fix the failure or say why you could not.";
 }
@@ -161,7 +177,7 @@ function buildMarkdown() {
     lines.push("No commands set.", "");
   } else {
     commands.forEach(function (pair) {
-      lines.push("- **" + pair[0] + ":** `" + pair[1] + "`");
+      lines.push("- **" + pair[0] + ":** " + codeSpan(pair[1]));
     });
     lines.push("");
   }
@@ -212,10 +228,63 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;");
 }
 
+function splitCodeSpans(value) {
+  var parts = [];
+  var textStart = 0;
+  var i = 0;
+
+  while (i < value.length) {
+    if (value.charAt(i) !== "`") {
+      i += 1;
+      continue;
+    }
+    var open = i;
+    while (i < value.length && value.charAt(i) === "`") i += 1;
+    var fence = value.slice(open, i);
+    var found = -1;
+    var search = i;
+    while (search < value.length) {
+      var idx = value.indexOf(fence, search);
+      if (idx === -1) break;
+      var gluedBefore = idx > 0 && value.charAt(idx - 1) === "`";
+      var gluedAfter = idx + fence.length < value.length && value.charAt(idx + fence.length) === "`";
+      if (!gluedBefore && !gluedAfter) {
+        found = idx;
+        break;
+      }
+      search = idx + 1;
+    }
+    if (found === -1) {
+      i = open + 1;
+      continue;
+    }
+    if (open > textStart) parts.push({ type: "text", text: value.slice(textStart, open) });
+    var content = value.slice(i, found);
+    if (
+      content.length >= 2 &&
+      content.charAt(0) === " " &&
+      content.charAt(content.length - 1) === " " &&
+      content.trim() !== ""
+    ) {
+      content = content.slice(1, -1);
+    }
+    parts.push({ type: "code", text: content });
+    i = found + fence.length;
+    textStart = i;
+  }
+
+  if (textStart < value.length) parts.push({ type: "text", text: value.slice(textStart) });
+  if (!parts.length) parts.push({ type: "text", text: value });
+  return parts;
+}
+
 function inline(value) {
-  return escapeHtml(value)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  return splitCodeSpans(value)
+    .map(function (part) {
+      if (part.type === "code") return "<code>" + escapeHtml(part.text) + "</code>";
+      return escapeHtml(part.text).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    })
+    .join("");
 }
 
 function renderMarkdown(markdown) {
