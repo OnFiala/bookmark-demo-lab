@@ -1,1 +1,2 @@
-/*    /index.html   200
+# The catch-all SPA rewrite was removed. It sent /demos/* to the root app.
+# Workers still fall back to the app via wrangler.toml not_found_handling.
