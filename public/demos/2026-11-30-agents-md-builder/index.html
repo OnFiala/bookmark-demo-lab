@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101612" />
+    <meta
+      name="description"
+      content="Build an AGENTS.md from a stack preset, a test command, style rules, and guardrails. Preview it live, then copy or download the file."
+    />
+    <title>AGENTS.md Builder</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d6ff4a'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia' font-size='14' font-weight='700' fill='%23142006'%3EAg%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">Ag</span>
+        <div>
+          <p class="kicker">Shipyard · static demo</p>
+          <h1>AGENTS.md Builder</h1>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="copy-btn">Copy</button>
+        <button type="button" id="download-btn">Download</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <form id="builder" class="panel" autocomplete="off">
+        <p class="lede">
+          Pick a stack. The preview is the file an agent should follow. Nothing
+          is uploaded.
+        </p>
+
+        <fieldset class="section">
+          <legend>Stack preset</legend>
+          <div class="stack-grid">
+            <label class="stack">
+              <input type="radio" name="stack" value="node" checked />
+              <span class="stack-card">
+                <span class="stack-name">Node / TS</span>
+                <span class="stack-blurb">npm test · strict TypeScript</span>
+              </span>
+            </label>
+            <label class="stack">
+              <input type="radio" name="stack" value="python" />
+              <span class="stack-card">
+                <span class="stack-name">Python</span>
+                <span class="stack-blurb">pytest · type hints</span>
+              </span>
+            </label>
+            <label class="stack">
+              <input type="radio" name="stack" value="static" />
+              <span class="stack-card">
+                <span class="stack-name">Static web</span>
+                <span class="stack-blurb">no build · browser check</span>
+              </span>
+            </label>
+          </div>
+          <p class="hint">
+            Click a stack to fill defaults. Click it again to restore them.
+          </p>
+        </fieldset>
+
+        <section class="section">
+          <h2>Project</h2>
+          <div class="pair">
+            <label class="field">
+              <span>Name</span>
+              <input
+                id="project-name"
+                type="text"
+                value="northstar"
+                maxlength="80"
+                placeholder="northstar"
+              />
+            </label>
+            <label class="field">
+              <span>One-line goal</span>
+              <input
+                id="goal"
+                type="text"
+                value="Keep the diff small and the checks green."
+                maxlength="180"
+                placeholder="What this repo is for"
+              />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Test command</h2>
+          <label class="field">
+            <span>What the agent must run before it finishes</span>
+            <input
+              id="test-command"
+              type="text"
+              spellcheck="false"
+              value="npm test"
+              placeholder="npm test"
+            />
+          </label>
+        </section>
+
+        <section class="section" aria-labelledby="guard-heading">
+          <h2 id="guard-heading">Never do</h2>
+          <label class="check">
+            <input id="guard-secrets" type="checkbox" checked />
+            <span>
+              <span class="check-title">No secrets</span>
+              <span class="check-hint">Do not read, print, or commit keys and .env files.</span>
+            </span>
+          </label>
+          <label class="check">
+            <input id="guard-force" type="checkbox" checked />
+            <span>
+              <span class="check-title">No force-push</span>
+              <span class="check-hint">Do not rewrite history on main or shared branches.</span>
+            </span>
+          </label>
+          <label class="check">
+            <input id="guard-delete" type="checkbox" checked />
+            <span>
+              <span class="check-title">Ask before deleting</span>
+              <span class="check-hint">Name the path and wait for a yes.</span>
+            </span>
+          </label>
+          <label class="field">
+            <span>Other rules, one per line</span>
+            <textarea
+              id="never-extra"
+              rows="3"
+              spellcheck="true"
+              placeholder="Never add a dependency without asking."
+            ></textarea>
+          </label>
+        </section>
+
+        <section class="section">
+          <h2>Code style</h2>
+          <label class="field">
+            <span>One rule per line</span>
+            <textarea id="style-rules" rows="5" spellcheck="true"></textarea>
+          </label>
+        </section>
+
+        <section class="section">
+          <h2>Other commands</h2>
+          <div class="cmd-grid">
+            <label class="field">
+              <span>Install</span>
+              <input id="install-command" type="text" spellcheck="false" value="npm ci" />
+            </label>
+            <label class="field">
+              <span>Dev</span>
+              <input id="dev-command" type="text" spellcheck="false" value="npm run dev" />
+            </label>
+            <label class="field">
+              <span>Lint</span>
+              <input id="lint-command" type="text" spellcheck="false" value="npm run lint" />
+            </label>
+          </div>
+          <p class="hint">Leave a command blank to omit it from the file.</p>
+        </section>
+
+        <p class="footnote">
+          <a href="/">Focus Lab</a>
+          · stays in this browser
+        </p>
+      </form>
+
+      <section class="stage" aria-label="Live preview">
+        <div class="stage-bar">
+          <div>
+            <p class="stage-title">Live preview</p>
+            <p id="status" class="status" role="status">Updates as you type.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Preview format">
+            <button
+              type="button"
+              class="tab is-on"
+              id="tab-preview"
+              role="tab"
+              aria-selected="true"
+              aria-controls="sheet"
+            >
+              Preview
+            </button>
+            <button
+              type="button"
+              class="tab"
+              id="tab-source"
+              role="tab"
+              aria-selected="false"
+              aria-controls="source"
+            >
+              Markdown
+            </button>
+          </div>
+        </div>
+        <div class="paper" id="paper">
+          <article id="sheet" class="sheet" aria-label="Rendered AGENTS.md"></article>
+          <pre id="source" class="source" hidden aria-label="AGENTS.md markdown"></pre>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
