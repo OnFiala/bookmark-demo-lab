@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121614" />
+    <meta
+      name="description"
+      content="Simulátor kapacity kurzu a waitlistu. Nastavte místa, přihlášky, míru nedostavení a waitlist a hned uvidíte obsazenost i kolik náhradníků potvrdit."
+    />
+    <title>Simulátor kapacity kurzu a waitlistu</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23121614' width='32' height='32' rx='6'/%3E%3Crect fill='%23e7c4a4' x='6' y='6' width='8' height='8' rx='1'/%3E%3Crect fill='%23e7c4a4' x='18' y='6' width='8' height='8' rx='1'/%3E%3Crect fill='%23e7c4a4' x='6' y='18' width='8' height='8' rx='1'/%3E%3Crect fill='none' stroke='%23e7c4a4' stroke-width='1.5' x='18' y='18' width='8' height='8' rx='1'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/demos/2026-12-01-waitlist-simulator/style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <div>
+            <p class="eyebrow">Model termínu · kurz nebo zkouška</p>
+            <h1>Simulátor kapacity kurzu a waitlistu</h1>
+          </div>
+        </div>
+        <p class="lede">
+          Nastavte místa, přihlášky, nedostavení a waitlist. Graf se přepočítá hned,
+          simulace sehraje tisíc termínů.
+        </p>
+      </header>
+
+      <main class="sheet">
+        <div class="layout">
+          <section class="panel" aria-labelledby="params-title">
+            <h2 id="params-title">Parametry</h2>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="seats-range">Kapacita <span>(míst)</span></label>
+                <input
+                  id="seats-num"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="40"
+                  step="1"
+                  value="20"
+                  aria-label="Kapacita, počet míst"
+                />
+              </div>
+              <input id="seats-range" type="range" min="1" max="40" step="1" value="20" />
+            </div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="regs-range">Přihlášení <span>(lidí)</span></label>
+                <input
+                  id="regs-num"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="60"
+                  step="1"
+                  value="18"
+                  aria-label="Potvrzené přihlášky"
+                />
+              </div>
+              <input id="regs-range" type="range" min="0" max="60" step="1" value="18" />
+            </div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="noshow-range">Míra nedostavení <span>(%)</span></label>
+                <input
+                  id="noshow-num"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="20"
+                  aria-label="Míra nedostavení v procentech"
+                />
+              </div>
+              <input id="noshow-range" type="range" min="0" max="100" step="1" value="20" />
+            </div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="wait-range">Waitlist <span>(lidí)</span></label>
+                <input
+                  id="wait-num"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="30"
+                  step="1"
+                  value="10"
+                  aria-label="Velikost waitlistu"
+                />
+              </div>
+              <input id="wait-range" type="range" min="0" max="30" step="1" value="10" />
+            </div>
+
+            <p class="note">
+              Každý potvrzený člověk dorazí nezávisle. Pravděpodobnost účasti je
+              100&nbsp;% mínus míra nedostavení a platí stejně pro přihlášené i pro
+              nově potvrzené z waitlistu.
+            </p>
+          </section>
+
+          <section class="panel results" aria-labelledby="result-title">
+            <h2 id="result-title">Po doporučeném potvrzení</h2>
+            <p id="expect-caption" class="sr-only"></p>
+
+            <div class="metrics" role="img" aria-labelledby="expect-caption">
+              <div class="metric">
+                <div class="metric-top">
+                  <span>Obsazená místa</span>
+                  <strong id="val-filled">—</strong>
+                </div>
+                <div class="meter">
+                  <svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="track" x="0" y="0" width="100" height="1"></rect>
+                    <rect id="bar-filled" class="bar-filled" x="0" y="0" width="0" height="1"></rect>
+                  </svg>
+                </div>
+              </div>
+              <div class="metric">
+                <div class="metric-top">
+                  <span>Prázdná místa</span>
+                  <strong id="val-empty">—</strong>
+                </div>
+                <div class="meter">
+                  <svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="track" x="0" y="0" width="100" height="1"></rect>
+                    <rect id="bar-empty" class="bar-empty" x="0" y="0" width="0" height="1"></rect>
+                  </svg>
+                </div>
+              </div>
+              <div class="metric">
+                <div class="metric-top">
+                  <span>Potvrdit z waitlistu</span>
+                  <strong id="val-confirm">—</strong>
+                </div>
+                <div class="meter">
+                  <svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="track" x="0" y="0" width="100" height="1"></rect>
+                    <rect id="bar-confirm" class="bar-confirm" x="0" y="0" width="0" height="1"></rect>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <p id="reco" class="reco" aria-live="polite"></p>
+            <p id="roster" class="roster"></p>
+
+            <ul class="stats">
+              <li><span>Očekávaná účast</span><strong id="st-mean">—</strong></li>
+              <li><span>Šance na plno</span><strong id="st-full">—</strong></li>
+              <li><span>Nad kapacitou</span><strong id="st-over">—</strong></li>
+            </ul>
+            <p id="without" class="without"></p>
+
+            <div class="actions">
+              <button type="button" id="run" class="run">Spustit simulaci</button>
+              <p class="hint">1&nbsp;000 náhodných termínů se stejným nastavením.</p>
+            </div>
+
+            <figure class="hist-card">
+              <figcaption>
+                <span class="kicker">Monte Carlo</span>
+                Rozložení prázdných míst
+              </figcaption>
+              <p id="stale" class="stale" hidden>
+                Nastavení se změnilo. Tohle rozložení je ze staršího běhu.
+              </p>
+              <p id="hist-summary" class="summary">
+                Simulace ještě neběžela. Po spuštění uvidíte, v kolika termínech zbylo
+                0, 1, 2… prázdných míst.
+              </p>
+              <div id="hist-wrap" class="hist-wrap">
+                <canvas
+                  id="hist"
+                  width="800"
+                  height="168"
+                  role="img"
+                  aria-label="Histogram prázdných míst se zobrazí po spuštění simulace"
+                ></canvas>
+              </div>
+              <p class="legend">
+                <i class="swatch swatch-full"></i> plno (0 prázdných)
+                <i class="swatch swatch-empty"></i> zbyla prázdná místa
+                <i class="swatch swatch-mean"></i> průměr
+              </p>
+            </figure>
+
+            <details class="how">
+              <summary>Jak se číslo počítá</summary>
+              <p>
+                Doporučený počet je nejmenší počet lidí z waitlistu, po jejichž
+                potvrzení je průměrná účast aspoň rovna kapacitě. Obsazená místa jsou
+                průměr z binomického modelu oříznutý kapacitou, prázdná místa jsou
+                zbytek do kapacity. Simulace tentýž model sehraje 1&nbsp;000× a
+                spočítá, kolik prázdných míst v každém termínu zbylo.
+              </p>
+            </details>
+          </section>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <p>Demonstrační model. Žádná osobní data a žádné síťové požadavky.</p>
+        <a href="/">Hlavní demo</a>
+      </footer>
+    </div>
+    <script src="/demos/2026-12-01-waitlist-simulator/app.js" defer></script>
+  </body>
+</html>
