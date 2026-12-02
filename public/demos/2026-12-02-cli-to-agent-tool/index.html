@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Paste any CLI --help text and get an OpenAI-style tool schema plus a command template. Runs entirely in the browser."
+    />
+    <title>CLI help → agent tool schema</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230c6e56'/%3E%3Cpath d='M3.5 5h9M3.5 8h6M3.5 11h4' stroke='white' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">&gt;_</span>
+        <div>
+          <p class="eyebrow">Shipyard demo · offline</p>
+          <h1>CLI help → agent tool schema</h1>
+          <p class="lede">
+            Paste <code>--help</code>. Get a function an agent can call, and
+            the command line that call becomes.
+          </p>
+        </div>
+      </div>
+      <p class="pill">No network · heuristic parser</p>
+    </header>
+
+    <main>
+      <section class="panel input-panel" aria-labelledby="help-heading">
+        <div class="panel-bar">
+          <h2 id="help-heading">Help text</h2>
+          <div class="btn-row">
+            <button type="button" id="ex-git" aria-pressed="false">git commit</button>
+            <button type="button" id="ex-curl" aria-pressed="false">curl</button>
+            <button type="button" id="btn-clear" class="ghost">Clear</button>
+          </div>
+        </div>
+        <p class="hint" id="parse-hint" aria-live="polite">
+          Paste --help output, or load an example.
+        </p>
+        <label class="sr" for="help">CLI help text</label>
+        <textarea
+          id="help"
+          class="help"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          placeholder="Paste the output of your-cli --help"
+        ></textarea>
+      </section>
+
+      <section class="panel output-panel" aria-label="Parser output">
+        <div class="panel-bar">
+          <div class="tabs" role="tablist" aria-label="Output">
+            <button
+              type="button"
+              id="tab-schema"
+              role="tab"
+              aria-selected="true"
+              aria-controls="view-schema"
+            >
+              Schema
+            </button>
+            <button
+              type="button"
+              id="tab-command"
+              role="tab"
+              aria-selected="false"
+              aria-controls="view-command"
+            >
+              Command
+            </button>
+          </div>
+          <p class="fn-name" id="fn-name">tool</p>
+          <button type="button" class="copy" id="copy-schema">Copy JSON</button>
+          <button type="button" class="copy" id="copy-command" hidden>Copy command</button>
+        </div>
+
+        <div id="view-schema" class="view" role="tabpanel" aria-labelledby="tab-schema">
+          <pre id="schema-out" tabindex="0"></pre>
+        </div>
+
+        <div
+          id="view-command"
+          class="view"
+          role="tabpanel"
+          aria-labelledby="tab-command"
+          hidden
+        >
+          <div class="command-block">
+            <p class="block-label">Template</p>
+            <pre id="command-template"></pre>
+          </div>
+          <form id="param-form"></form>
+          <div class="command-block filled">
+            <p class="block-label">Filled command</p>
+            <pre id="command-filled"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Inspired by making CLIs agent-native. Parsing stays in this browser —
+        nothing is uploaded.
+        <a href="/">Focus Lab</a>
+      </p>
+    </footer>
+    <noscript>
+      <p class="noscript">This demo needs JavaScript. It still runs fully offline.</p>
+    </noscript>
+    <script src="./app.js"></script>
+  </body>
+</html>
