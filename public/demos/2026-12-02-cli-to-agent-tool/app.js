@@ -197,11 +197,14 @@ function snake(value) {
     .toLowerCase();
 }
 
-function safeName(name) {
+const MAX_NAME = 64;
+
+function safeName(name, limit = MAX_NAME) {
   let text = snake(name);
   if (!text) text = "flag";
   if (!/^[a-z_]/.test(text)) text = "opt_" + text;
-  return text.slice(0, 64);
+  const cap = Math.max(1, Math.min(limit, MAX_NAME));
+  return text.slice(0, cap);
 }
 
 function paramName(longFlag, shortFlag, placeholder) {
@@ -402,14 +405,59 @@ function isOptionGroup(raw) {
   return false;
 }
 
+function isFlagToken(raw) {
+  return /^--?[A-Za-z0-9?]/.test(raw);
+}
+
+function attachedFlagValue(raw) {
+  const match = /^(--?[A-Za-z0-9?][\w-]*)=(.+)$/.exec(raw);
+  if (!match) return null;
+  return { flag: match[1], placeholder: match[2] };
+}
+
+function isValueToken(raw) {
+  return /^<[^<>]+>$/.test(raw) || /^[A-Z][A-Z0-9_-]*$/.test(raw);
+}
+
+function braceSubcommands(raw) {
+  const match = /^\{([a-z0-9_-]+(?:\|[a-z0-9_-]+)+)\}$/i.exec(String(raw || "").trim());
+  if (!match) return null;
+  const parts = match[1].split("|");
+  if (!parts.every((part) => /^[a-z][a-z0-9_-]*$/.test(part))) return null;
+  return parts;
+}
+
 function analyzeUsage(usage) {
+  const tokens = scanUsage(usage);
   const commandParts = [];
   const positionals = [];
+  const requiredFlags = [];
+  const braceSubs = [];
+  let subcommandRequired = null;
   let commandDone = false;
-  for (const token of scanUsage(usage)) {
+
+  function noteBraces(parts, required) {
+    if (subcommandRequired === null) subcommandRequired = required;
+    else if (required) subcommandRequired = true;
+    for (const name of parts) {
+      if (!braceSubs.some((item) => item.name === name)) braceSubs.push({ name, description: "" });
+    }
+  }
+
+  function addPositional(name, required, array) {
+    positionals.push({
+      name: safeName(String(name).replace(/\.\.\.$/, "").replace(/\.[a-z0-9]+$/i, "")),
+      required,
+      array,
+      description: "",
+    });
+  }
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
     const isWord =
       !token.optional &&
-      !token.raw.startsWith("-") &&
+      !isFlagToken(token.raw) &&
       !token.raw.startsWith("<") &&
       !token.raw.startsWith("{");
     if (!commandDone && isWord) {
@@ -417,51 +465,62 @@ function analyzeUsage(usage) {
       continue;
     }
     commandDone = true;
+
+    if (!token.optional && isFlagToken(token.raw)) {
+      const attached = attachedFlagValue(token.raw);
+      let placeholder = attached ? attached.placeholder : null;
+      const flag = attached ? attached.flag : token.raw;
+      if (!placeholder) {
+        const next = tokens[i + 1];
+        if (next && !next.optional && isValueToken(next.raw)) {
+          placeholder = next.raw;
+          i += 1;
+        }
+      }
+      requiredFlags.push({ flag, placeholder });
+      continue;
+    }
+
+    const ownBraces = braceSubcommands(token.raw);
+    if (ownBraces) {
+      noteBraces(ownBraces, !token.optional);
+      continue;
+    }
+
     if (token.optional) {
       if (isOptionGroup(token.raw)) continue;
       const inner = token.raw.slice(1, -1).trim();
+      const grouped = braceSubcommands(inner);
+      if (grouped) {
+        noteBraces(grouped, false);
+        continue;
+      }
       const holders = placeholdersOf(inner);
       if (holders.length) {
-        for (const holder of holders) {
-          positionals.push({
-            name: safeName(holder.replace(/\.\.\.$/, "")),
-            required: false,
-            array: /\.\.\./.test(holder) || /\.\.\./.test(inner),
-            description: "",
-          });
-        }
+        for (const holder of holders) addPositional(holder, false, /\.\.\./.test(holder) || /\.\.\./.test(inner));
       } else if (/^[A-Za-z][\w.-]*$/.test(inner)) {
-        positionals.push({
-          name: safeName(inner.replace(/\.[a-z0-9]+$/i, "")),
-          required: false,
-          array: false,
-          description: "",
-        });
+        addPositional(inner, false, false);
       }
       continue;
     }
+
     const holders = placeholdersOf(token.raw);
     if (holders.length) {
-      for (const holder of holders) {
-        positionals.push({
-          name: safeName(holder.replace(/\.\.\.$/, "")),
-          required: true,
-          array: /\.\.\./.test(token.raw),
-          description: "",
-        });
-      }
+      for (const holder of holders) addPositional(holder, true, /\.\.\./.test(token.raw));
       continue;
     }
     if (/^[A-Za-z][\w.-]*$/.test(token.raw) && !/^options?$/i.test(token.raw)) {
-      positionals.push({
-        name: safeName(token.raw.replace(/\.[a-z0-9]+$/i, "")),
-        required: true,
-        array: false,
-        description: "",
-      });
+      addPositional(token.raw, true, false);
     }
   }
-  return { command: commandParts.join(" ").trim(), positionals };
+
+  return {
+    command: commandParts.join(" ").trim(),
+    positionals,
+    requiredFlags,
+    braceSubcommands: braceSubs,
+    subcommandRequired,
+  };
 }
 
 function flagsFromUsage(usage) {
@@ -501,19 +560,25 @@ function toFunctionName(command, nameHint) {
 }
 
 function uniqueName(name, used) {
-  let next = safeName(name);
-  if (!used.has(next)) {
-    used.add(next);
-    return next;
+  const base = safeName(name);
+  if (!used.has(base)) {
+    used.add(base);
+    return base;
   }
-  let alt = safeName(`${next}_option`);
   let i = 2;
-  while (used.has(alt)) {
-    alt = safeName(`${next}_option_${i}`);
+  while (i < 1000) {
+    const suffix = i === 2 ? "_option" : `_option_${i}`;
+    const stem = safeName(base, MAX_NAME - suffix.length);
+    const alt = `${stem}${suffix}`;
+    if (!used.has(alt)) {
+      used.add(alt);
+      return alt;
+    }
     i += 1;
   }
-  used.add(alt);
-  return alt;
+  const fallback = safeName(`p_${used.size}`);
+  used.add(fallback);
+  return fallback;
 }
 
 function canContinue(mode) {
@@ -655,7 +720,9 @@ function parseHelp(raw) {
   }
 
   const usage = usageParts.join(" ").replace(/\s+/g, " ").trim();
-  const usageInfo = usage ? analyzeUsage(usage) : { command: "", positionals: [] };
+  const usageInfo = usage
+    ? analyzeUsage(usage)
+    : { command: "", positionals: [], requiredFlags: [], braceSubcommands: [], subcommandRequired: null };
 
   for (const item of flagsFromUsage(usage)) {
     const longFlag = item.flag.startsWith("--") ? item.flag : null;
@@ -673,6 +740,28 @@ function parseHelp(raw) {
     synthetic.indent = 0;
     if (!synthetic.description) synthetic.description = `Pass ${item.flag}.`;
     addFlag(synthetic);
+  }
+
+  for (const item of usageInfo.requiredFlags || []) {
+    const longFlag = item.flag.startsWith("--") ? item.flag : null;
+    const shortFlag = longFlag ? null : item.flag;
+    const existing = flags.find(
+      (flag) => (longFlag && flag.long === longFlag) || (shortFlag && flag.short === shortFlag)
+    );
+    if (!existing) continue;
+    const takesValue = Boolean(item.placeholder) || existing.type !== "boolean" || Boolean(existing.placeholder);
+    if (!takesValue) continue;
+    existing.required = true;
+    if (item.placeholder && !existing.placeholder) {
+      existing.placeholder = String(item.placeholder).replace(/^<|>$/g, "");
+      if (!existing.enum) {
+        existing.type = inferScalarType(item.placeholder, existing.description, existing.name);
+      }
+    }
+  }
+
+  for (const sub of usageInfo.braceSubcommands || []) {
+    if (!subcommands.some((item) => item.name === sub.name)) subcommands.push(sub);
   }
 
   if (!subcommands.length) {
@@ -742,9 +831,12 @@ function parseHelp(raw) {
 
   const parameters = [];
   if (uniqueSubs.length) {
-    const commandRequired = usageInfo.positionals.some(
-      (item) => item.required && (item.name === "command" || item.name === "subcommand")
-    );
+    const commandRequired =
+      usageInfo.subcommandRequired === null || usageInfo.subcommandRequired === undefined
+        ? usageInfo.positionals.some(
+            (item) => item.required && (item.name === "command" || item.name === "subcommand")
+          )
+        : usageInfo.subcommandRequired;
     const summary = uniqueSubs
       .map((sub) => (sub.description ? `${sub.name}: ${sub.description}` : sub.name))
       .join("; ");
@@ -862,14 +954,8 @@ function listValues(param, raw) {
   if (raw == null || raw === false) return [];
   if (param.type === "boolean" && !param.array) return raw === true || raw === "true" ? ["true"] : [];
   const text = String(raw);
-  if (param.array) {
-    return text
-      .split(/\n/)
-      .map((item) => item.trim())
-      .filter(Boolean);
-  }
-  const trimmed = text.trim();
-  return trimmed ? [trimmed] : [];
+  if (param.array) return text.split(/\n/).filter((item) => item !== "");
+  return text === "" ? [] : [text];
 }
 
 function toCommand(model, values) {
@@ -1119,8 +1205,6 @@ function boot() {
     viewCommand.hidden = schema;
     tabSchema.setAttribute("aria-selected", schema ? "true" : "false");
     tabCommand.setAttribute("aria-selected", schema ? "false" : "true");
-    tabSchema.tabIndex = schema ? 0 : -1;
-    tabCommand.tabIndex = schema ? -1 : 0;
     copySchema.hidden = !schema;
     copyCommand.hidden = schema;
   }
@@ -1179,6 +1263,21 @@ function boot() {
   });
   tabSchema.addEventListener("click", () => showTab("schema"));
   tabCommand.addEventListener("click", () => showTab("command"));
+  for (const tab of [tabSchema, tabCommand]) {
+    tab.addEventListener("keydown", (event) => {
+      const order = [tabSchema, tabCommand];
+      const index = order.indexOf(event.currentTarget);
+      let next = -1;
+      if (event.key === "ArrowRight") next = (index + 1) % order.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + order.length) % order.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = order.length - 1;
+      if (next < 0 || next === index) return;
+      event.preventDefault();
+      showTab(next === 0 ? "schema" : "command");
+      order[next].focus();
+    });
+  }
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", updateFilled);
   form.addEventListener("change", updateFilled);
