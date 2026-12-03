@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e4ddd0" />
+    <meta
+      name="description"
+      content="Retence členů posilovny: kohortová heatmapa, křivka, měsíční churn a jednoduché LTV z CSV. Výpočet zůstává v prohlížeči."
+    />
+    <title>Retence členů posilovny</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23145c48'/%3E%3Cpath d='M6 22 V8 h4 v10 h8 V8 h4 v14 H6z' fill='%23f6f4ef'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="stylesheet"
+      href="/demos/2026-12-03-membership-retention-cohorts/styles.css"
+    />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <p class="eyebrow">Kohortová křivka</p>
+        <h1>Retence členů posilovny</h1>
+        <p class="lede">
+          Vložte začátky a konce členství. Uvidíte, který měsíc nástupu drží
+          lidi, jak rychle odcházejí a jakou má člen orientační hodnotu.
+        </p>
+      </div>
+      <p class="stamp">
+        Výpočet jen v tomto prohlížeči.<br />
+        Nic se nikam neodesílá.
+      </p>
+    </header>
+
+    <p class="summary" id="summary" role="status" hidden></p>
+
+    <div class="layout">
+      <section class="card composer" id="dropzone">
+        <div class="composer-head">
+          <h2>Členství</h2>
+          <label class="file-btn">
+            Vybrat CSV
+            <input
+              id="file"
+              type="file"
+              accept=".csv,text/csv,text/plain"
+            />
+          </label>
+        </div>
+        <textarea
+          id="csv"
+          spellcheck="false"
+          autocomplete="off"
+          aria-label="CSV se sloupci start a end"
+          placeholder="start,end&#10;2025-09-01,2026-01-15&#10;2025-09-04,"
+        ></textarea>
+        <div class="composer-actions">
+          <button type="button" id="btn-sample">Ukázková data</button>
+          <button type="button" class="primary" id="btn-run">Spočítat</button>
+        </div>
+        <p class="hint">
+          Sloupce <strong>start</strong> a <strong>end</strong>. Prázdný end
+          znamená, že člen stále chodí. Datum jako RRRR-MM-DD nebo D.M.RRRR,
+          oddělovač čárka nebo středník. Přetáhněte soubor sem.
+        </p>
+        <ul class="errors" id="errors" hidden></ul>
+      </section>
+
+      <div class="results">
+        <div class="card empty" id="empty">
+          <p>
+            Zatím není co kreslit. Vložte CSV, přetáhněte soubor, nebo načtěte
+            ukázková data.
+          </p>
+        </div>
+
+        <div id="dashboard" hidden>
+          <div class="kpis">
+            <article class="card kpi">
+              <h2>Měsíční churn</h2>
+              <p class="kpi-value" id="kpi-churn">—</p>
+              <p class="kpi-hint">odchody ÷ měsíce v klubu</p>
+            </article>
+            <article class="card kpi">
+              <h2>Medián členství</h2>
+              <p class="kpi-value" id="kpi-median">—</p>
+              <p class="kpi-hint" id="median-hint">první měsíc na 50 %</p>
+            </article>
+            <article class="card kpi">
+              <h2>LTV</h2>
+              <p class="kpi-value" id="kpi-ltv">—</p>
+              <label class="fee" for="fee">
+                Měsíční poplatek
+                <span class="fee-row">
+                  <input
+                    id="fee"
+                    type="number"
+                    min="0"
+                    step="10"
+                    value="990"
+                    inputmode="decimal"
+                  />
+                  Kč
+                </span>
+              </label>
+            </article>
+          </div>
+
+          <section class="card curve-card" aria-labelledby="curve-title">
+            <div class="section-head">
+              <h2 id="curve-title">Křivka retence</h2>
+              <p id="reading"></p>
+            </div>
+            <svg
+              id="curve"
+              viewBox="0 0 720 186"
+              role="img"
+              aria-labelledby="curve-title reading"
+            ></svg>
+          </section>
+        </div>
+      </div>
+
+      <section class="card heat-card span" id="heat-card" hidden>
+        <div class="section-head">
+          <h2>Retence podle měsíce nástupu</h2>
+          <div class="legend" aria-hidden="true">
+            <span>0 %</span>
+            <span class="legend-bar"></span>
+            <span>100 %</span>
+          </div>
+        </div>
+        <p class="caption">
+          Řádek je měsíc nástupu, sloupec měsíce od něj. Prázdná buňka: kohorta
+          ještě není tak stará.
+        </p>
+        <div class="heat-scroll">
+          <table class="heat" id="heat"></table>
+        </div>
+      </section>
+    </div>
+
+    <details class="method">
+      <summary>Jak se čísla počítají</summary>
+      <div>
+        <p>
+          Retence v měsíci k je podíl členů, kteří v den k měsíců po svém
+          nástupu ještě neměli konec, nebo ho měli až později. Do buňky
+          vstupují jen ti, u kterých už toto výročí nastalo. Stav se bere k
+          dnešnímu dni, nebo k poslednímu datu v souboru, pokud je pozdější.
+        </p>
+        <p>
+          Měsíční churn je počet ukončených členství dělený součtem měsíců,
+          kdy členství trvalo. Členství, které skončilo dřív než za měsíc, se
+          počítá aspoň jako jeden měsíc, aby jedno rychlé zrušení nedalo churn
+          přes 100 %.
+        </p>
+        <p>
+          Medián je první měsíc, kdy souhrnná křivka klesne na 50 % nebo níž.
+          Křivka kreslí jen měsíce, ve kterých má výročí za sebou aspoň 8
+          členů. LTV je měsíční poplatek dělený tímto churnem: orientační
+          hodnota jednoho člena, když by odchody zůstaly stejné. Není to
+          účetnictví.
+        </p>
+        <p>
+          Ukázková data jsou vygenerovaná a neobsahují žádné osoby. Prohlížeč
+          soubor nikam neposílá.
+        </p>
+      </div>
+    </details>
+
+    <footer class="foot">
+      <a href="/">Zpět na Focus Lab</a>
+    </footer>
+
+    <script src="/demos/2026-12-03-membership-retention-cohorts/app.js"></script>
+  </body>
+</html>

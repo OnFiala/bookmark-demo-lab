@@ -1,1 +1,1 @@
-/*    /index.html   200
+# SPA fallback lives in wrangler.toml (not_found_handling). A "/* /index.html 200" rule rewrites /demos/* back to the root app.
