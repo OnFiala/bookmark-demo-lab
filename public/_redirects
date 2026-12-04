@@ -1,1 +1,2 @@
-/*    /index.html   200
+# No catch-all. A `/* /index.html 200` rule would rewrite `/demos/...` to the root app.
+# wrangler.toml already sets not_found_handling = "single-page-application".

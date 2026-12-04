@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12100d" />
+    <meta
+      name="description"
+      content="Assign a task list to parallel coding-agent lanes so no two lanes edit the same file at once."
+    />
+    <title>Agent Lane Planner</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312100d'/%3E%3Crect x='4' y='16' width='5' height='12' rx='1.5' fill='%23ff5c39'/%3E%3Crect x='11' y='10' width='5' height='18' rx='1.5' fill='%233ecf8e'/%3E%3Crect x='18' y='6' width='5' height='22' rx='1.5' fill='%236cb6ff'/%3E%3Crect x='25' y='13' width='5' height='15' rx='1.5' fill='%23ffb020'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="2" y="14" width="5" height="16" rx="1.5" fill="#ff5c39" />
+            <rect x="10" y="8" width="5" height="22" rx="1.5" fill="#3ecf8e" />
+            <rect x="18" y="4" width="5" height="26" rx="1.5" fill="#6cb6ff" />
+            <rect x="26" y="11" width="5" height="19" rx="1.5" fill="#ffb020" />
+          </svg>
+          <div>
+            <p class="kicker">Parallel agents</p>
+            <h1>Agent Lane Planner</h1>
+          </div>
+        </div>
+        <p class="tagline">
+          Paste tasks and the files they touch. The board packs them onto lanes
+          that never edit the same file in the same wave. Runs in this tab.
+        </p>
+      </header>
+
+      <div class="layout">
+        <section class="panel controls" aria-label="Task list">
+          <label for="tasks">Task list</label>
+          <textarea
+            id="tasks"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            wrap="off"
+          >Auth middleware: src/auth.ts, src/server.ts
+Login form: src/components/Login.tsx, src/auth.ts
+Dashboard styles: src/components/Dashboard.tsx, src/styles.css
+Date parser fix: src/lib/dates.ts
+Date parser tests: src/lib/dates.ts, tests/dates.test.ts
+API reference: docs/api.md
+Extract button: src/components/Button.tsx, src/styles.css
+Settings page: src/components/Settings.tsx, src/server.ts
+README refresh: README.md
+Toast helper: src/components/Toast.tsx, src/styles.css</textarea>
+          <p class="hint" id="format-hint">
+            One task per line — <code>name: file1, file2</code>. A leading
+            <code>./</code> is ignored. Paths must otherwise match exactly.
+          </p>
+          <div id="warnings"></div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="lanes">Lanes</label>
+              <output id="lane-out" for="lanes">3</output>
+            </div>
+            <input
+              id="lanes"
+              type="range"
+              min="2"
+              max="8"
+              step="1"
+              value="3"
+              aria-describedby="format-hint"
+            />
+            <div class="slider-ends" aria-hidden="true">
+              <span>2</span>
+              <span>8</span>
+            </div>
+          </div>
+
+          <button type="button" class="reset" id="reset">Restore sample</button>
+        </section>
+
+        <section class="results" aria-label="Plan">
+          <div id="summary" class="summary" aria-live="polite"></div>
+          <div
+            id="scale"
+            class="scale"
+            role="group"
+            aria-label="Estimated speedup for each lane count"
+          ></div>
+          <div id="board-scroll" class="board-scroll">
+            <div id="board" class="board"></div>
+          </div>
+        </section>
+        <div id="conflicts"></div>
+      </div>
+    </div>
+    <noscript>
+      <p class="noscript">
+        Agent Lane Planner needs JavaScript. Planning still happens only on
+        your device.
+      </p>
+    </noscript>
+    <script type="module" src="./planner.js"></script>
+  </body>
+</html>
