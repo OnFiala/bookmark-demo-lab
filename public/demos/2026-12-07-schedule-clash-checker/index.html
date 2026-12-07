@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e6efe9" />
+    <meta
+      name="description"
+      content="Kontrola kolizí týdenního rozvrhu lekcí pro malé fitko. Funguje offline, bez účtu."
+    />
+    <title>Kontrola kolizí rozvrhu · Fitko Na Hrázi</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/demos/2026-12-07-schedule-clash-checker/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="titles">
+          <p class="eyebrow">Fitko Na Hrázi · fiktivní týden</p>
+          <h1>Kontrola kolizí rozvrhu</h1>
+          <ul class="legend" id="legend"></ul>
+        </div>
+        <div class="top-side">
+          <p class="counter" id="counter" aria-live="polite">
+            <strong id="count-num">0</strong> kolizí
+          </p>
+          <p class="cap-count" id="cap-count"></p>
+          <div class="toolbar">
+            <button type="button" class="btn" id="btn-export">Exportovat CSV</button>
+            <button type="button" class="btn ghost" id="btn-reset">Ukázkový týden</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="strip" aria-label="Nalezené kolize">
+        <div id="clash-list" class="cards"></div>
+        <div id="cap-list" class="cards caps"></div>
+      </section>
+
+      <div class="workspace">
+        <div class="grid-scroll" id="grid-scroll">
+          <div class="grid" id="grid" role="grid" aria-label="Týdenní rozvrh"></div>
+        </div>
+
+        <aside class="side">
+          <form id="form" class="panel" novalidate>
+            <h2 id="form-title">Nová lekce</h2>
+            <label>
+              Název
+              <input id="f-name" name="name" type="text" maxlength="60" autocomplete="off" required />
+            </label>
+            <label>
+              Trenér
+              <input id="f-trainer" name="trainer" type="text" maxlength="60" list="trainers" autocomplete="off" required />
+              <datalist id="trainers"></datalist>
+            </label>
+            <div class="split">
+              <label>
+                Místnost
+                <select id="f-room" name="room" required></select>
+              </label>
+              <label>
+                Den
+                <select id="f-day" name="day" required></select>
+              </label>
+            </div>
+            <div class="split">
+              <label>
+                Začátek
+                <input id="f-start" name="start" type="text" placeholder="17:30" maxlength="5" autocomplete="off" spellcheck="false" required />
+              </label>
+              <label>
+                Délka (min)
+                <input id="f-duration" name="duration" type="number" min="15" max="180" step="5" required />
+              </label>
+            </div>
+            <label>
+              Očekávaná účast
+              <input id="f-attendees" name="attendees" type="number" min="0" max="80" step="1" required />
+            </label>
+            <p class="form-error" id="form-error" hidden></p>
+            <div class="form-actions">
+              <button type="submit" class="btn primary" id="btn-save">Přidat lekci</button>
+              <button type="button" class="btn danger" id="btn-delete" hidden>Smazat</button>
+              <button type="button" class="btn ghost" id="btn-new">Nová lekce</button>
+            </div>
+          </form>
+
+          <section class="panel import-panel">
+            <h2>Vložit CSV</h2>
+            <p class="hint">
+              Nahradí celý týden. Stejné sloupce jako export:
+              název, trenér, místnost, den, začátek, délka_min, účast.
+              Oddělovač je středník nebo čárka. Nic se neodesílá.
+            </p>
+            <textarea
+              id="import-text"
+              rows="5"
+              spellcheck="false"
+              placeholder="název;trenér;místnost;den;začátek;délka_min;účast"
+            ></textarea>
+            <button type="button" class="btn" id="btn-import">Nahradit rozvrh z textu</button>
+            <p class="status" id="status" aria-live="polite"></p>
+          </section>
+        </aside>
+      </div>
+    </div>
+    <script src="/demos/2026-12-07-schedule-clash-checker/app.js"></script>
+  </body>
+</html>
