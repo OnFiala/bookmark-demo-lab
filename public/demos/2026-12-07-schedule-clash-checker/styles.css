@@ -152,7 +152,12 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-.strip { display: flex; flex-direction: column; gap: 8px; }
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
 
 .cards {
   display: grid;
@@ -391,10 +396,20 @@ textarea { resize: vertical; min-height: 96px; font-family: ui-monospace, "Casca
   .app {
     height: 100vh;
     height: 100dvh;
-    overflow: hidden;
+    overflow: auto;
   }
 
-  .workspace { grid-template-columns: minmax(0, 1fr) 320px; }
+  .strip {
+    flex: 0 1 auto;
+    max-height: min(40vh, 280px);
+    overflow: auto;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    flex: 1 0 280px;
+    min-height: 280px;
+  }
 }
 
 @media (max-width: 899px) {

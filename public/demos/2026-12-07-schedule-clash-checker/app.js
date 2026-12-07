@@ -743,6 +743,17 @@
     return map;
   }
 
+  function parseWholeNumber(value) {
+    var text = String(value == null ? "" : value).trim().replace(/\s+/g, "");
+    if (!text) return null;
+    text = text.replace(/,/g, ".");
+    text = text.replace(/(minuty|minutu|minut|min|lidi|osob)$/i, "");
+    if (!/^-?\d+(\.\d+)?$/.test(text)) return null;
+    var n = Number(text);
+    if (!Number.isFinite(n) || !Number.isInteger(n)) return null;
+    return n;
+  }
+
   function importCsv(text) {
     var cleaned = String(text || "").replace(/^\uFEFF/, "").trim();
     if (!cleaned) return { error: "Vložený text je prázdný." };
@@ -773,8 +784,8 @@
       var room = findRoom(cell("room"));
       var day = findDay(cell("day"));
       var start = parseTime(cell("start"));
-      var duration = Number(String(cell("duration")).replace(/[^\d-]/g, ""));
-      var attendees = Number(String(cell("attendees")).replace(/[^\d-]/g, ""));
+      var duration = parseWholeNumber(cell("duration"));
+      var attendees = parseWholeNumber(cell("attendees"));
       if (!name || !trainer || !room || !day || start == null || !Number.isInteger(duration) || duration < 15 || duration > 180 || !Number.isInteger(attendees) || attendees < 0 || attendees > 80 || start + duration > 24 * 60) {
         errors.push("Řádek " + lineNo + " nejde přečíst. Zkontrolujte místnost, den, čas, délku a účast.");
         continue;
