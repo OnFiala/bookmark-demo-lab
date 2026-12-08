@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1218" />
+    <meta
+      name="description"
+      content="Static browser demo of AI Gateway policies: allow, block, or cap spend by identity, group, and model pattern."
+    />
+    <title>AI Gateway policy simulator</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171c26'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='%23e8a15a'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <p class="kicker">AI Gateway · policy simulator</p>
+          <h1>Control spend and model access</h1>
+        </div>
+      </div>
+      <div class="top-side">
+        <p class="quiet">Runs in this browser. No network calls.</p>
+        <button type="button" class="btn" id="reset-btn">Reset sample</button>
+      </div>
+    </header>
+
+    <p class="rules">
+      A matching <strong>block</strong> wins. Otherwise any matching
+      <strong>spend cap</strong> that cannot fit the cost caps the request.
+      Otherwise the most specific matching cap or <strong>allow</strong> decides.
+      If nothing matches, the request is <strong>allowed by default</strong>.
+    </p>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="identities-heading">
+        <div class="panel-head">
+          <h2 id="identities-heading">Identities</h2>
+          <button type="button" class="btn" id="add-identity-btn">Add</button>
+        </div>
+        <form id="identity-form" class="editor" hidden novalidate>
+          <p class="form-title" id="identity-form-title">New identity</p>
+          <input type="hidden" name="identityId" />
+          <label class="field">
+            Kind
+            <select name="kind">
+              <option value="user">Named user</option>
+              <option value="group">Group</option>
+            </select>
+          </label>
+          <label class="field">
+            Name
+            <input name="name" type="text" maxlength="48" autocomplete="off" required />
+          </label>
+          <label class="field" data-user-only>
+            Email
+            <input name="email" type="email" maxlength="80" autocomplete="off" spellcheck="false" />
+          </label>
+          <label class="field" data-user-only>
+            Groups
+            <input
+              name="groups"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="engineering, contractors"
+            />
+          </label>
+          <p class="hint" id="group-hint"></p>
+          <p class="error" id="identity-error" role="alert" hidden></p>
+          <div class="actions">
+            <button type="submit" class="btn primary">Save identity</button>
+            <button type="button" class="btn" id="identity-cancel">Cancel</button>
+          </div>
+        </form>
+        <ul id="identity-list" class="stack"></ul>
+
+        <h2 id="models-heading" class="subhead">Models</h2>
+        <ul id="model-list" class="stack" aria-labelledby="models-heading"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="policies-heading">
+        <div class="panel-head">
+          <h2 id="policies-heading">Policies</h2>
+          <button type="button" class="btn" id="add-policy-btn">Add policy</button>
+        </div>
+        <form id="policy-form" class="editor" hidden novalidate>
+          <p class="form-title" id="policy-form-title">New policy</p>
+          <input type="hidden" name="policyId" />
+          <label class="field full">
+            Name
+            <input name="name" type="text" maxlength="80" autocomplete="off" />
+          </label>
+          <label class="field">
+            Who
+            <select name="targetId"></select>
+          </label>
+          <label class="field">
+            Action
+            <select name="action">
+              <option value="allow">Allow</option>
+              <option value="block">Block</option>
+              <option value="cap">Spend cap</option>
+            </select>
+          </label>
+          <label class="field full">
+            Model pattern
+            <input
+              name="modelPattern"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="anthropic/claude-opus-*"
+            />
+          </label>
+          <p class="hint full">
+            Exact id, <span class="mono">*</span> for every model, or a prefix wildcard such as
+            <span class="mono">anthropic/claude-opus-*</span>.
+          </p>
+          <div id="cap-fields" class="cap-fields">
+            <label class="field">
+              Budget (USD)
+              <input name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="25.00" />
+            </label>
+            <label class="field">
+              Already spent
+              <input name="spent" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+            </label>
+            <label class="field">
+              Resets
+              <select name="period">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </label>
+          </div>
+          <p class="error full" id="policy-error" role="alert" hidden></p>
+          <div class="actions full">
+            <button type="submit" class="btn primary">Save policy</button>
+            <button type="button" class="btn" id="policy-cancel">Cancel</button>
+          </div>
+        </form>
+        <ul id="policy-list" class="stack"></ul>
+      </section>
+
+      <section class="panel panel-test" aria-labelledby="test-heading">
+        <div class="panel-head">
+          <h2 id="test-heading">Test a request</h2>
+        </div>
+        <form id="test-form" novalidate>
+          <label class="field">
+            Caller
+            <select id="caller" name="caller"></select>
+          </label>
+          <label class="field">
+            Model
+            <input
+              id="model"
+              name="model"
+              type="text"
+              maxlength="160"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </label>
+          <label class="field">
+            Estimated cost (USD)
+            <input id="cost" name="cost" type="text" inputmode="decimal" autocomplete="off" />
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primary">Test request</button>
+            <button type="button" class="btn" id="record-btn">Record spend</button>
+          </div>
+          <p class="hint" id="record-hint"></p>
+        </form>
+        <div id="decision" class="decision" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="rules">This simulator needs JavaScript. It still does not call the network.</p>
+    </noscript>
+    <script src="./app.js"></script>
+  </body>
+</html>
