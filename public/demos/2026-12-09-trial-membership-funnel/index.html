@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#efeae2" />
+    <meta
+      name="description"
+      content="Fiktivní počítadlo: konverze ze zkušební lekce do členství, největší únik a tržba. Žádná jména."
+    />
+    <title>Trychtýř zkušební lekce → členství</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="stylesheet"
+      href="/demos/2026-12-09-trial-membership-funnel/styles.css"
+    />
+  </head>
+  <body>
+    <main class="page">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div>
+            <p class="kicker">Fiktivní ukázka · malý sál</p>
+            <h1>Trychtýř zkušební lekce → členství</h1>
+          </div>
+        </div>
+        <p class="lede">
+          Zadejte, kolik lidí bylo na každém kroku. Hned uvidíte konverzi mezi
+          kroky, největší únik a tržbu z koupených členství.
+        </p>
+        <button type="button" class="reset" id="reset">Ukázková data</button>
+      </header>
+
+      <div class="layout">
+        <form class="card inputs" id="form" autocomplete="off">
+          <p id="warning" class="warning" role="alert" hidden></p>
+
+          <div class="field">
+            <label for="step-0">Přihlášky na zkušební lekci</label>
+            <input id="step-0" class="num" inputmode="numeric" spellcheck="false" value="40" />
+          </div>
+          <div class="field">
+            <label for="step-1">Přišli na zkušební lekci</label>
+            <input id="step-1" class="num" inputmode="numeric" spellcheck="false" value="28" />
+          </div>
+          <div class="field">
+            <label for="step-2">Dostali nabídku členství</label>
+            <input id="step-2" class="num" inputmode="numeric" spellcheck="false" value="17" />
+          </div>
+          <div class="field">
+            <label for="step-3">Koupili členství</label>
+            <input id="step-3" class="num" inputmode="numeric" spellcheck="false" value="9" />
+          </div>
+
+          <div class="field price-field">
+            <label for="price">Cena jednoho členství</label>
+            <div class="price-wrap">
+              <input id="price" class="num" inputmode="numeric" spellcheck="false" value="1490" />
+              <span aria-hidden="true">Kč</span>
+            </div>
+          </div>
+
+          <section class="revenue" aria-label="Tržba z členství">
+            <p class="label">Tržba z členství</p>
+            <p class="revenue-sum" id="revenue">13 410 Kč</p>
+            <p class="hint" id="revenue-detail">1 490 Kč × 9</p>
+          </section>
+        </form>
+
+        <section class="card results" aria-label="Výsledky trychtýře">
+          <div class="metrics">
+            <div class="overall">
+              <p class="label">Celková konverze</p>
+              <p class="big" id="overall">22,5 %</p>
+              <p class="hint">Koupili členství / přihlášky na zkušební lekci</p>
+            </div>
+            <aside class="leak" id="leak">
+              <p class="label">Největší únik</p>
+              <p class="leak-name" id="leak-name">Dostali nabídku členství → Koupili členství</p>
+              <p class="leak-detail" id="leak-detail">Propad 47,1 % · únik 8 lidí</p>
+            </aside>
+          </div>
+
+          <ol class="funnel" id="funnel" aria-label="Kroky trychtýře"></ol>
+          <p id="summary" class="sr-only" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <p class="foot">Smyšlená čísla. Žádná jména. Počítá se jen v prohlížeči.</p>
+    </main>
+
+    <script src="/demos/2026-12-09-trial-membership-funnel/app.js"></script>
+  </body>
+</html>
