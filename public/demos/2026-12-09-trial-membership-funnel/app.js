@@ -74,7 +74,7 @@
     return { value: n, empty: false, invalid: false };
   }
 
-  function readNext(commit) {
+  function readEntered(commit) {
     var invalid = false;
     var pendingEmpty = false;
     var counts = committedCounts.slice();
@@ -107,36 +107,65 @@
       price = priceParsed.value;
     }
 
-    var clamped = false;
-    for (var i = 1; i < counts.length; i++) {
-      if (counts[i] > counts[i - 1]) {
-        counts[i] = counts[i - 1];
-        clamped = true;
-      }
-    }
-
     return {
       counts: counts,
       price: price,
       invalid: invalid,
-      clamped: clamped,
       pendingEmpty: pendingEmpty,
     };
   }
 
-  function writeInputs(state, commit) {
-    countInputs.forEach(function (input, i) {
-      var parsed = parseLoose(input.value);
-      if (!commit && (parsed.empty || parsed.invalid)) return;
-      if (!commit && !parsed.empty && !parsed.invalid && parsed.value === state.counts[i]) return;
-      var canonical = formatInt(state.counts[i]);
-      if (input.value !== canonical) input.value = canonical;
-    });
+  function cascadeClamp(counts) {
+    var next = counts.slice();
+    var clamped = false;
+    for (var i = 1; i < next.length; i++) {
+      if (next[i] > next[i - 1]) {
+        next[i] = next[i - 1];
+        clamped = true;
+      }
+    }
+    return { counts: next, clamped: clamped };
+  }
+
+  function clampFocused(counts) {
+    var active = countInputs.indexOf(document.activeElement);
+    if (active <= 0) return { counts: counts.slice(), selfClamped: false };
+    var next = counts.slice();
+    if (next[active] > next[active - 1]) {
+      next[active] = next[active - 1];
+      return { counts: next, selfClamped: true };
+    }
+    return { counts: next, selfClamped: false };
+  }
+
+  function laterExceeds(counts) {
+    for (var i = 1; i < counts.length; i++) {
+      if (counts[i] > counts[i - 1]) return true;
+    }
+    return false;
+  }
+
+  function writeCount(input, value) {
+    var canonical = formatInt(value);
+    if (input.value !== canonical) input.value = canonical;
+  }
+
+  function writeInputs(counts, price, commit, selfClamped) {
+    if (commit) {
+      countInputs.forEach(function (input, i) {
+        writeCount(input, counts[i]);
+      });
+    } else if (selfClamped) {
+      var index = countInputs.indexOf(document.activeElement);
+      if (index >= 0) writeCount(countInputs[index], counts[index]);
+    }
 
     var priceParsed = parseLoose(priceInput.value);
+    var priceFocused = document.activeElement === priceInput;
+    if (!commit && !priceFocused) return;
     if (!commit && (priceParsed.empty || priceParsed.invalid)) return;
-    if (!commit && !priceParsed.empty && !priceParsed.invalid && priceParsed.value === state.price) return;
-    var canonicalPrice = formatInt(state.price);
+    if (!commit && priceParsed.value === price) return;
+    var canonicalPrice = formatInt(price);
     if (priceInput.value !== canonicalPrice) priceInput.value = canonicalPrice;
   }
 
@@ -192,7 +221,7 @@
   function renderFunnel(counts, leakTo) {
     funnelEl.innerHTML = counts
       .map(function (count, i) {
-        var width = counts[0] === 0 ? 0 : (count / counts[0]) * 100;
+        var width = counts[0] === 0 ? 0 : Math.min(100, (count / counts[0]) * 100);
         var leakClass = i === leakTo ? " step is-leak" : " step";
         return (
           '<li class="' +
@@ -229,6 +258,7 @@
     var parts = [];
     if (state.invalid || state.pendingEmpty) parts.push("Zadejte celé nezáporné číslo.");
     if (state.clamped) parts.push("Pozdější krok nemůže být vyšší než předchozí. Upraveno.");
+    else if (state.pendingClamp) parts.push("Pozdější krok nemůže být vyšší než předchozí.");
     if (!parts.length) {
       warningEl.hidden = true;
       warningEl.textContent = "";
@@ -239,24 +269,45 @@
   }
 
   function refresh(commit) {
-    var state = readNext(!!commit);
-    writeInputs(state, !!commit);
-    committedCounts = state.counts.slice();
-    committedPrice = state.price;
+    var entered = readEntered(!!commit);
+    var display = entered.counts.slice();
+    var selfClamped = false;
+    var clamped = false;
+    var pendingClamp = false;
 
-    var bought = state.counts[3];
-    var overall = state.counts[0] === 0 ? null : bought / state.counts[0];
-    var leak = findLeak(state.counts);
-    var revenue = state.price * bought;
+    if (commit) {
+      var full = cascadeClamp(display);
+      display = full.counts;
+      clamped = full.clamped;
+    } else {
+      var focused = clampFocused(display);
+      display = focused.counts;
+      selfClamped = focused.selfClamped;
+      pendingClamp = laterExceeds(display);
+    }
+
+    writeInputs(display, entered.price, !!commit, selfClamped);
+    committedCounts = display.slice();
+    committedPrice = entered.price;
+
+    var bought = display[3];
+    var overall = display[0] === 0 ? null : bought / display[0];
+    var leak = findLeak(display);
+    var revenue = entered.price * bought;
 
     overallEl.textContent = formatPct(overall);
     leakEl.classList.toggle("is-calm", leak.calm);
     leakNameEl.textContent = leak.name;
     leakDetailEl.textContent = leak.detail;
     revenueEl.textContent = formatKc(revenue);
-    revenueDetailEl.textContent = formatKc(state.price) + " × " + formatInt(bought);
-    renderFunnel(state.counts, leak.to);
-    showWarning(state);
+    revenueDetailEl.textContent = formatKc(entered.price) + " × " + formatInt(bought);
+    renderFunnel(display, leak.to);
+    showWarning({
+      invalid: entered.invalid,
+      pendingEmpty: entered.pendingEmpty,
+      clamped: (commit && clamped) || (selfClamped && !pendingClamp),
+      pendingClamp: pendingClamp,
+    });
 
     summaryEl.textContent =
       "Celková konverze " +
