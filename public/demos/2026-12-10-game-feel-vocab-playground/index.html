@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1116" />
+    <meta
+      name="description"
+      content="Hřiště pojmů pocitu hry a UX. Anglické termíny, české ovládání, každý pojem jako malý widget."
+    />
+    <title>Pocit hry a UX — hřiště pojmů</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffb020'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#demos">Přeskočit na widgety</a>
+
+    <header class="site-header">
+      <p class="kicker">Hřiště slovníku</p>
+      <h1>Pocit hry a UX</h1>
+      <p class="lede">
+        Pojmy necháváme anglicky, zbytek stránky je česky. U každého widgetu
+        přepni porovnání, osaháš si rozdíl a pak to umíš po agentovi chtít jménem.
+      </p>
+      <ul class="toc">
+        <li><a href="#coyote-time" translate="no">Coyote time</a></li>
+        <li><a href="#hitstop" translate="no">Hitstop</a></li>
+        <li><a href="#impact-frame" translate="no">Impact frame</a></li>
+        <li><a href="#perceived-latency" translate="no">Perceived latency</a></li>
+        <li><a href="#optimistic-ui" translate="no">Optimistic UI</a></li>
+        <li><a href="#graceful-degradation" translate="no">Graceful degradation</a></li>
+        <li><a href="#progressive-disclosure" translate="no">Progressive disclosure</a></li>
+        <li><a href="#information-scent" translate="no">Information scent</a></li>
+      </ul>
+    </header>
+
+    <noscript>
+      <p class="noscript">Widgety se hýbou jen s JavaScriptem. Definice pojmů jsou v textu stránky.</p>
+    </noscript>
+
+    <main id="demos" class="demos">
+      <section class="demo" id="coyote-time" data-compare="on" aria-labelledby="coyote-title">
+        <p class="index">01 · plošina</p>
+        <h2 id="coyote-title" translate="no">Coyote time</h2>
+        <p class="def">
+          Krátké okno po opuštění plošiny, ve kterém skok pořád platí, i když figura už visí ve vzduchu.
+        </p>
+        <div class="switch" id="coyote-switch" role="group" aria-label="Porovnání: coyote time">
+          <button type="button" data-value="on" aria-pressed="true">S oknem</button>
+          <button type="button" data-value="off" aria-pressed="false">Bez okna</button>
+        </div>
+        <div
+          class="stage"
+          id="coyote-stage"
+          tabindex="0"
+          aria-label="Plošinovka. Po zaostření skákej mezerníkem nebo šipkou nahoru."
+        >
+          <div class="pit" aria-hidden="true"></div>
+          <div class="plat" id="coyote-plat-l"></div>
+          <div class="plat plat-goal" id="coyote-plat-r"><span class="flag">cíl</span></div>
+          <div class="runner" id="coyote-runner"></div>
+        </div>
+        <div class="meter" aria-hidden="true"><span id="coyote-meter"></span></div>
+        <p class="meter-label">
+          <span>Zbývající okno</span>
+          <span id="coyote-meter-text">120 ms</span>
+        </p>
+        <div class="controls">
+          <label class="slider">
+            <span>Délka okna <output id="coyote-out" for="coyote-ms">120</output> ms</span>
+            <input id="coyote-ms" type="range" min="0" max="200" step="10" value="120" />
+          </label>
+          <button type="button" class="act" id="coyote-jump">Skočit</button>
+        </div>
+        <p class="readout" id="coyote-readout" aria-live="polite">
+          Skoč ve zlaté zóně u hrany, nebo těsně po ní.
+        </p>
+        <p class="hint">Mezerník ve scéně, tlačítko Skočit, nebo klepnutí na scénu.</p>
+      </section>
+
+      <section class="demo" id="hitstop" data-compare="on" aria-labelledby="hit-title">
+        <p class="index">02 · zásah</p>
+        <h2 id="hit-title" translate="no">Hitstop</h2>
+        <p class="def">
+          Krátké zmrazení hry v okamžiku zásahu, aby úder dostal váhu a dal se přečíst.
+        </p>
+        <div class="switch" id="hit-switch" role="group" aria-label="Porovnání: hitstop">
+          <button type="button" data-value="on" aria-pressed="true">Se zmrazením</button>
+          <button type="button" data-value="off" aria-pressed="false">Bez zmrazení</button>
+        </div>
+        <div class="stage hit-stage" id="hit-stage">
+          <div class="arm" id="hit-arm"></div>
+          <div class="spark" id="hit-spark" hidden></div>
+          <div class="dummy" id="hit-dummy"></div>
+        </div>
+        <div class="ruler" id="hit-ruler" aria-hidden="true"></div>
+        <p class="readout dim" id="hit-frame" aria-hidden="true">Připraveno.</p>
+        <div class="controls">
+          <label class="slider">
+            <span>Snímky zmrazení <output id="hit-out" for="hit-frames">6</output></span>
+            <input id="hit-frames" type="range" min="0" max="12" step="1" value="6" />
+          </label>
+          <button type="button" class="act" id="hit-btn">Udeřit</button>
+        </div>
+        <p class="readout" id="hit-readout" aria-live="polite">
+          Úder se ve chvíli zásahu na chvíli zastaví.
+        </p>
+        <p class="hint">Tlačítko Udeřit. Pravítko ukáže, kde se snímky zasekly.</p>
+      </section>
+
+      <section class="demo" id="impact-frame" data-compare="on" aria-labelledby="impact-title">
+        <p class="index">03 · snímek</p>
+        <h2 id="impact-title" translate="no">Impact frame</h2>
+        <p class="def">
+          Jeden kontrastní snímek přesně ve chvíli dopadu, který zásah opticky odsekne od zbytku pohybu.
+        </p>
+        <div class="switch" id="impact-switch" role="group" aria-label="Porovnání: impact frame">
+          <button type="button" data-value="on" aria-pressed="true">Se zábleskem</button>
+          <button type="button" data-value="off" aria-pressed="false">Bez záblesku</button>
+        </div>
+        <div class="stage impact-stage" id="impact-stage">
+          <div class="target-blob" id="impact-target"></div>
+        </div>
+        <div class="film" id="impact-strip" aria-hidden="true"></div>
+        <div class="controls">
+          <button type="button" class="act" id="impact-btn">Udeřit</button>
+        </div>
+        <p class="readout" id="impact-readout" aria-live="polite">
+          Živý zásah blikne na jeden snímek. Pás pod tím ho přehraje pomalu.
+        </p>
+        <p class="hint">Bílý políčko v pásu je ten jediný impact frame.</p>
+      </section>
+
+      <section class="demo" id="perceived-latency" data-compare="on" aria-labelledby="lat-title">
+        <p class="index">04 · čekání</p>
+        <h2 id="lat-title" translate="no">Perceived latency</h2>
+        <p class="def">
+          Stejné dvě sekundy čekání působí jinak, když je vyplní spinner, skeleton, nebo progress.
+        </p>
+        <div class="switch" id="lat-switch" role="group" aria-label="Porovnání: perceived latency">
+          <button type="button" data-value="on" aria-pressed="true">S náhradou</button>
+          <button type="button" data-value="off" aria-pressed="false">Bez náhrady</button>
+        </div>
+        <div class="switch modes" id="lat-modes" role="group" aria-label="Typ náhrady čekání">
+          <button type="button" data-mode="spinner" aria-pressed="true" translate="no">Spinner</button>
+          <button type="button" data-mode="skeleton" aria-pressed="false" translate="no">Skeleton</button>
+          <button type="button" data-mode="progress" aria-pressed="false" translate="no">Progress</button>
+        </div>
+        <div class="well" id="lat-well"></div>
+        <p class="readout dim" id="lat-elapsed" aria-hidden="true">0,0 s</p>
+        <div class="controls">
+          <button type="button" class="act" id="lat-go">Načíst</button>
+        </div>
+        <p class="readout" id="lat-status" aria-live="polite">
+          Všechny tři náhrady čekají stejně: 2,0 s.
+        </p>
+        <p class="hint">Přepni Spinner, Skeleton a Progress. Časovač zůstane na dvou sekundách.</p>
+      </section>
+
+      <section class="demo" id="optimistic-ui" data-compare="on" aria-labelledby="opt-title">
+        <p class="index">05 · síť</p>
+        <h2 id="opt-title" translate="no">Optimistic UI</h2>
+        <p class="def">
+          Rozhraní hned ukáže nový stav a při chybě serveru ho vrátí zpátky.
+        </p>
+        <div class="switch" id="opt-switch" role="group" aria-label="Porovnání: optimistic UI">
+          <button type="button" data-value="on" aria-pressed="true">Hned ukázat</button>
+          <button type="button" data-value="off" aria-pressed="false">Čekat na server</button>
+        </div>
+        <div class="like-row">
+          <button type="button" class="like" id="opt-like" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path
+                d="M12 20s-7-4.4-7-9.1C5 8 6.8 6.2 9 6.2c1.3 0 2.4.6 3 1.6.6-1 1.7-1.6 3-1.6 2.2 0 4 1.8 4 4.7C19 15.6 12 20 12 20z"
+                fill="currentColor"
+              />
+            </svg>
+            <span class="like-label">Líbí se</span>
+          </button>
+          <p class="count">Počet <strong id="opt-count">24</strong></p>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="opt-fail" checked />
+          <span>Server teď selže</span>
+        </label>
+        <p class="readout" id="opt-status" aria-live="polite">
+          Klepni na srdce. Úspěch se ukáže hned, chyba ho vrátí.
+        </p>
+        <p class="hint">Vypni „Server teď selže“, ať uvidíš i úspěšnou cestu. Server odpovídá za 0,9 s.</p>
+      </section>
+
+      <section class="demo" id="graceful-degradation" data-compare="off" aria-labelledby="gd-title">
+        <p class="index">06 · odolnost</p>
+        <h2 id="gd-title" translate="no">Graceful degradation</h2>
+        <p class="def">
+          Když vypadne animace nebo obrázek, rozložení, text i akce pořád fungují.
+        </p>
+        <div class="switch" id="gd-switch" role="group" aria-label="Porovnání: graceful degradation">
+          <button type="button" data-value="on" aria-pressed="false">S degradací</button>
+          <button type="button" data-value="off" aria-pressed="true">Bez degradace</button>
+        </div>
+        <article class="gd-card" id="gd-card">
+          <figure class="gd-figure">
+            <svg role="img" aria-label="Nákres ovladače: kříž a dvě tlačítka" viewBox="0 0 80 80">
+              <rect width="80" height="80" rx="12" fill="#1c212b" />
+              <circle cx="28" cy="42" r="12" fill="none" stroke="#ffb020" stroke-width="3" />
+              <path d="M28 34v16M20 42h16" stroke="#ffb020" stroke-width="3" stroke-linecap="round" />
+              <circle cx="54" cy="34" r="5" fill="#3ddc97" />
+              <circle cx="64" cy="46" r="5" fill="#e7ecf3" />
+            </svg>
+            <p class="alt">Obrázek je vypnutý. Místo něj: nákres ovladače, kříž a dvě tlačítka.</p>
+          </figure>
+          <div class="gd-copy">
+            <div class="orbit" id="gd-orbit" aria-hidden="true"><span class="pip" id="gd-pip"></span></div>
+            <h3>Polní ovladač</h3>
+            <p>Tři tlačítka, žádný účet. Sklad: 12 ks.</p>
+            <p class="readout dim" id="gd-anim-label">Animace běží (JS).</p>
+            <button type="button" class="act" id="gd-add" aria-pressed="false">Přidat do sady</button>
+          </div>
+        </article>
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="gd-anim" checked />
+            <span>Animace JS</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="gd-img" checked />
+            <span>Obrázky</span>
+          </label>
+        </div>
+        <p class="readout" id="gd-status" aria-live="polite">
+          Vypni animaci nebo obrázek. Karta a tlačítko zůstanou použitelné.
+        </p>
+        <p class="hint">S degradací vypne obojí najednou. Zaškrtávátka jdou i po jednom.</p>
+      </section>
+
+      <section class="demo" id="progressive-disclosure" data-compare="on" aria-labelledby="pd-title">
+        <p class="index">07 · pozornost</p>
+        <h2 id="pd-title" translate="no">Progressive disclosure</h2>
+        <p class="def">
+          Nejdřív je vidět jen to podstatné a podrobnosti se otevřou, až když o ně stojíš.
+        </p>
+        <div class="switch" id="pd-switch" role="group" aria-label="Porovnání: progressive disclosure">
+          <button type="button" data-value="on" aria-pressed="true">Postupně</button>
+          <button type="button" data-value="off" aria-pressed="false">Vše najednou</button>
+        </div>
+        <div class="fields">
+          <label class="field">
+            <span>Hlasitost zásahu <output id="pd-vol-out" for="pd-vol">70</output> %</span>
+            <input id="pd-vol" type="range" min="0" max="100" step="5" value="70" />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="pd-score" checked />
+            <span>Ukázat čas kola</span>
+          </label>
+          <button
+            type="button"
+            class="ghost"
+            id="pd-toggle"
+            aria-expanded="false"
+            aria-controls="pd-extra"
+          >
+            Zobrazit podrobnosti
+          </button>
+          <div class="extra" id="pd-extra" hidden>
+            <label class="field">
+              <span>Snímky hitstopu <output id="pd-hit-out" for="pd-hit">4</output></span>
+              <input id="pd-hit" type="range" min="0" max="12" value="4" />
+            </label>
+            <label class="check">
+              <input type="checkbox" id="pd-flash" />
+              <span translate="no">Impact frame</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="pd-motion" />
+              <span>Snížit pohyb</span>
+            </label>
+          </div>
+        </div>
+        <p class="readout" id="pd-summary" aria-live="polite">Teď: hlasitost 70 %. Podrobnosti jsou schované.</p>
+        <p class="hint">Postupně schová pokročilé volby. Vše najednou je vylije na jednu hromadu.</p>
+      </section>
+
+      <section class="demo" id="information-scent" data-compare="on" aria-labelledby="scent-title">
+        <p class="index">08 · stopa</p>
+        <h2 id="scent-title" translate="no">Information scent</h2>
+        <p class="def">
+          Název, úryvek a adresa napoví, kam odkaz vede, ještě než na něj sáhneš.
+        </p>
+        <div class="switch" id="scent-switch" role="group" aria-label="Porovnání: information scent">
+          <button type="button" data-value="on" aria-pressed="true">S náznakem</button>
+          <button type="button" data-value="off" aria-pressed="false">Bez náznaku</button>
+        </div>
+        <p class="task">Úkol: otevři text o <span translate="no">coyote time</span>.</p>
+        <div class="scent-list" id="scent-list"></div>
+        <p class="readout" id="scent-result" aria-live="polite">Ještě jsi nic neotevřel.</p>
+        <p class="hint">S náznakem poznáš správný odkaz předem. Bez něj jsou tři stejně holé věty.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Bez sítě, bez účtu, bez backendu. Všechno běží v tomhle prohlížeči.</p>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
