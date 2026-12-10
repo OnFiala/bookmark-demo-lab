@@ -192,7 +192,7 @@ function initCoyote() {
       const feet = p.y + RH;
       if (p.vy >= 0) {
         for (const pl of g.plats) {
-          const crossed = prevFeet <= pl.y + 3 && feet >= pl.y - 1 && feet - pl.y < 18;
+          const crossed = prevFeet <= pl.y + 3 && feet >= pl.y - 1;
           if (overlaps(pl) && crossed) {
             p.y = pl.y - RH;
             p.vy = 0;
@@ -512,6 +512,7 @@ function initLatency() {
 
   function finish(id) {
     if (id !== token) return;
+    stopTimers();
     running = false;
     elapsed.textContent = formatSeconds(WAIT);
     showLoaded();
@@ -598,7 +599,8 @@ function initOptimistic() {
     const willFail = failBox.checked;
     const prevLiked = liked;
     const prevCount = count;
-    if (optimistic) {
+    const requestedOptimistic = optimistic;
+    if (requestedOptimistic) {
       liked = !liked;
       count += liked ? 1 : -1;
       status.textContent = "Hned zobrazeno. Čekám na server…";
@@ -613,14 +615,14 @@ function initOptimistic() {
       if (willFail) {
         liked = prevLiked;
         count = prevCount;
-        status.textContent = optimistic
+        status.textContent = requestedOptimistic
           ? "Server selhal. Stav se vrátil zpět."
           : "Server selhal. Nic se nezměnilo.";
         btn.classList.add("is-rollback");
         window.clearTimeout(rollbackTimer);
         rollbackTimer = window.setTimeout(() => btn.classList.remove("is-rollback"), 360);
       } else {
-        if (!optimistic) {
+        if (!requestedOptimistic) {
           liked = !prevLiked;
           count = prevCount + (liked ? 1 : -1);
         }
