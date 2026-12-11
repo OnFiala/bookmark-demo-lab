@@ -1,1 +1,2 @@
-/*    /index.html   200
+# Catch-all removed so /demos/* static pages are not rewritten to /index.html.
+# The app SPA fallback lives in wrangler.toml (assets.not_found_handling).
