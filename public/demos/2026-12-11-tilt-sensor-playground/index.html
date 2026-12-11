@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10140e" />
+    <meta
+      name="description"
+      content="Tilt a virtual board and watch a simulated MPU6050 accelerometer, gyroscope, and complementary-filter pitch and roll."
+    />
+    <title>IMU tilt-sensor playground</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%2310140e' width='32' height='32' rx='6'/%3E%3Cpath d='M6 22 L16 8 L26 22' fill='none' stroke='%23f0a202' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='20' r='2.2' fill='%238fd0a8'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <p class="kicker">Robotics bench · simulated MPU6050</p>
+        <h1>The robot feels tilt</h1>
+        <p class="lede">
+          Drag the board, or set pitch and roll. Gravity moves through the accelerometer,
+          the gyro reports how fast you turned, and a complementary filter blends them
+          into the angles a robot would trust before you solder a real chip.
+        </p>
+      </header>
+
+      <main class="layout">
+        <section class="stage" id="stage" aria-label="Tilt the board by dragging">
+          <div class="floor" aria-hidden="true"></div>
+          <div class="gimbal" id="gimbal">
+            <div class="board">
+              <div class="face">
+                <span class="silk">IMU-01</span>
+                <span class="nose" aria-hidden="true"></span>
+                <span class="axis-x">X</span>
+                <span class="axis-y">Y</span>
+                <div class="chip" aria-hidden="true">
+                  <span>MPU6050</span>
+                  <i class="led" id="led"></i>
+                </div>
+                <i class="hole a"></i>
+                <i class="hole b"></i>
+                <i class="hole c"></i>
+                <i class="hole d"></i>
+                <i class="pins"></i>
+              </div>
+              <div class="z-stem" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="stage-foot">
+            <div class="horizon">
+              <div class="horizon-clip" aria-hidden="true">
+                <div class="horizon-ball" id="horizon-ball">
+                  <div class="sky"></div>
+                  <div class="ground"></div>
+                </div>
+                <div class="wings"></div>
+              </div>
+              <p class="horizon-cap">Robot’s estimate</p>
+            </div>
+            <p class="hint" id="hint">Drag to tilt. Arrow keys nudge. X is the nose, Y is right, Z is up.</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Sensor readouts">
+          <div class="meter-row">
+          <div class="meter" id="accel-card">
+            <header>
+              <h2>Accelerometer</h2>
+              <span>g</span>
+            </header>
+            <div class="trio">
+              <p><span>Ax</span> <strong id="ax">+0.00</strong></p>
+              <p><span>Ay</span> <strong id="ay">+0.00</strong></p>
+              <p><span>Az</span> <strong id="az">+1.00</strong></p>
+            </div>
+          </div>
+
+          <div class="meter">
+            <header>
+              <h2>Gyroscope</h2>
+              <span>deg/s</span>
+            </header>
+            <div class="trio">
+              <p><span>Gx</span> <strong id="gx">+0.0</strong></p>
+              <p><span>Gy</span> <strong id="gy">+0.0</strong></p>
+              <p><span>Gz</span> <strong id="gz">+0.0</strong></p>
+            </div>
+          </div>
+          </div>
+
+          <div class="angles">
+            <header>
+              <h2>Angles</h2>
+              <span>degrees</span>
+            </header>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col"></th>
+                  <th scope="col">Pitch</th>
+                  <th scope="col">Roll</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Board</th>
+                  <td id="board-pitch">+0.0</td>
+                  <td id="board-roll">+0.0</td>
+                </tr>
+                <tr class="raw">
+                  <th scope="row">Accel</th>
+                  <td id="raw-pitch">+0.0</td>
+                  <td id="raw-roll">+0.0</td>
+                </tr>
+                <tr class="filt">
+                  <th scope="row">Filter</th>
+                  <td id="filt-pitch">+0.0</td>
+                  <td id="filt-roll">+0.0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sliders">
+            <label class="slider">
+              <span class="slider-top">Pitch <output id="pitch-val">0°</output></span>
+              <input id="pitch" type="range" min="-60" max="60" step="0.1" value="0" />
+            </label>
+            <label class="slider">
+              <span class="slider-top">Roll <output id="roll-val">0°</output></span>
+              <input id="roll" type="range" min="-60" max="60" step="0.1" value="0" />
+            </label>
+            <label class="slider">
+              <span class="slider-top">Noise <output id="noise-val">12%</output></span>
+              <input id="noise" type="range" min="0" max="100" step="1" value="12" />
+            </label>
+            <label class="slider">
+              <span class="slider-top">Gyro drift <output id="drift-val">0 deg/s</output></span>
+              <input id="drift" type="range" min="-30" max="30" step="0.5" value="0" />
+            </label>
+            <label class="slider slider-wide">
+              <span class="slider-top">Complementary α <output id="alpha-val">0.98</output></span>
+              <input id="alpha" type="range" min="0" max="1" step="0.01" value="0.98" />
+              <span class="ends"><span>trust accel</span><span>trust gyro</span></span>
+            </label>
+          </div>
+
+          <p class="formula" id="formula">
+            angle = 0.98·(angle + gyro·dt) + 0.02·accelAngle
+          </p>
+
+          <div class="actions">
+            <button type="button" class="btn-shake" id="btn-shake">Shake</button>
+            <button type="button" class="btn-level" id="btn-level">Level board</button>
+          </div>
+          <p class="coach" id="coach" aria-live="polite">
+            Board is level. Gravity sits on Z (about +1 g). Tilt it and X or Y picks up the load.
+          </p>
+        </section>
+
+        <section class="chart-sec" aria-label="Angle chart">
+        <header class="chart-head">
+          <h2>Raw accel angle vs filtered angle</h2>
+          <p class="legend">
+            <span><i class="swatch raw"></i>Accelerometer</span>
+            <span><i class="swatch filt"></i>Complementary filter</span>
+          </p>
+        </header>
+        <div class="chart-box">
+          <canvas id="chart" width="640" height="168">Angle history chart</canvas>
+        </div>
+        </section>
+      </main>
+
+      <details class="sketch">
+        <summary>Arduino C++ — read the MPU6050 and run the same filter</summary>
+        <p class="sketch-note">
+          Static sketch for an Uno-style board and the i2cdevlib <code>MPU6050</code> library.
+          Default full-scale is ±2 g and ±250 deg/s. This page does not compile or upload it.
+        </p>
+        <pre><code>#include &lt;Wire.h&gt;
+#include &lt;MPU6050.h&gt;
+
+MPU6050 imu;
+
+float pitch = 0.0f;
+float roll  = 0.0f;
+const float ALPHA = 0.98f; // 1 trusts the gyro, 0 trusts the accelerometer
+unsigned long lastUs = 0;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin();
+  imu.initialize();
+  lastUs = micros();
+}
+
+void loop() {
+  int16_t ax, ay, az, gx, gy, gz;
+  imu.getMotion6(&amp;ax, &amp;ay, &amp;az, &amp;gx, &amp;gy, &amp;gz);
+
+  float axg = ax / 16384.0f; // LSB/g at ±2 g
+  float ayg = ay / 16384.0f;
+  float azg = az / 16384.0f;
+  float gxr = gx / 131.0f;   // deg/s at ±250 deg/s (roll rate)
+  float gyr = gy / 131.0f;   // deg/s (pitch rate)
+
+  unsigned long now = micros();
+  float dt = (now - lastUs) / 1000000.0f;
+  lastUs = now;
+
+  float pitchAcc = atan2(-axg, sqrt(ayg * ayg + azg * azg)) * 180.0f / PI;
+  float rollAcc  = atan2( ayg, azg) * 180.0f / PI;
+
+  pitch = ALPHA * (pitch + gyr * dt) + (1.0f - ALPHA) * pitchAcc;
+  roll  = ALPHA * (roll  + gxr * dt) + (1.0f - ALPHA) * rollAcc;
+
+  Serial.print(pitchAcc); Serial.print('\t');
+  Serial.print(pitch);    Serial.print('\t');
+  Serial.print(rollAcc);  Serial.print('\t');
+  Serial.println(roll);
+}</code></pre>
+      </details>
+
+      <footer class="foot">
+        <a href="/">Focus Lab</a>
+        <span>Simulated sensor. No network. No upload.</span>
+      </footer>
+    </div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
