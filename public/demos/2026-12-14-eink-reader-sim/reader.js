@@ -367,7 +367,7 @@ function refresh() {
     setStatus("Stránku se nepodařilo vykreslit.");
     return;
   }
-  animate(state.mode, finalImg, state.prevInk, clean).then(function (ms) {
+  animate(state.mode, finalImg).then(function (ms) {
     presented = finalImg;
     state.prevInk = clean;
     state.ghost = nextGhost;
@@ -389,7 +389,7 @@ function refresh() {
   });
 }
 
-function animate(mode, finalImg, prevClean, newClean) {
+function animate(mode, finalImg) {
   var t0 = performance.now();
   if (mode === "full") {
     vctx.putImageData(frameBlack, 0, 0);
@@ -406,8 +406,7 @@ function animate(mode, finalImg, prevClean, newClean) {
       return Math.round(performance.now() - t0);
     });
   }
-  vctx.putImageData(partialFlash(prevClean, newClean, presented), 0, 0);
-  return until(t0 + 170).then(function () {
+  return until(t0 + 90).then(function () {
     vctx.putImageData(finalImg, 0, 0);
     return until(t0 + PARTIAL_MS);
   }).then(function () {
@@ -697,26 +696,6 @@ function paint(mask) {
     }
   }
   return img;
-}
-
-function partialFlash(prevClean, newClean, oldImg) {
-  var out = vctx.createImageData(W, H);
-  var o = out.data;
-  var a = oldImg.data;
-  for (var i = 0; i < prevClean.length; i++) {
-    var p = i * 4;
-    if (prevClean[i] !== newClean[i]) {
-      o[p] = 10;
-      o[p + 1] = 10;
-      o[p + 2] = 10;
-    } else {
-      o[p] = a[p];
-      o[p + 1] = a[p + 1];
-      o[p + 2] = a[p + 2];
-    }
-    o[p + 3] = 255;
-  }
-  return out;
 }
 
 function solid(r, g, b) {
