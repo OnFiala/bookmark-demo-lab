@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#c8c2b2" />
+    <meta
+      name="description"
+      content="Simulátor e-ink čtečky 3,97 palce, 400×300. Stránkování TXT, částečné i úplné obnovení, vše v prohlížeči."
+    />
+    <title>E-ink čtečka</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%23e6e0ce' width='16' height='16'/%3E%3Crect fill='%2316140f' x='3' y='4' width='10' height='1'/%3E%3Crect fill='%2316140f' x='3' y='7' width='8' height='1'/%3E%3Crect fill='%2316140f' x='3' y='10' width='6' height='1'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/demos/2026-12-14-eink-reader-sim/reader.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>E-ink čtečka</h1>
+        <p>3,97″ · 400×300 · TXT · bez podsvícení</p>
+      </header>
+
+      <main class="layout">
+        <section class="device" id="device" aria-label="Panel čtečky">
+          <div class="well">
+            <canvas
+              id="epd"
+              width="400"
+              height="300"
+              role="img"
+              aria-label="E-ink displej 400 krát 300"
+            ></canvas>
+            <div class="drop-veil">Pusťte soubor .txt</div>
+          </div>
+          <div class="bezel-nav">
+            <button type="button" id="btn-prev">Předchozí</button>
+            <p id="page-label">1 / 1</p>
+            <button type="button" id="btn-next">Další</button>
+          </div>
+          <p class="bezel-note">1bit · odražené světlo</p>
+        </section>
+
+        <section class="panel" aria-label="Ovládání">
+          <h2>Obnovení a sazba</h2>
+          <div class="seg" role="radiogroup" aria-label="Typ obnovení">
+            <button type="button" id="mode-partial" role="radio" aria-checked="true">
+              <strong>Částečné</strong>
+              <small>rychlé, nechá duchy</small>
+            </button>
+            <button type="button" id="mode-full" role="radio" aria-checked="false">
+              <strong>Úplné</strong>
+              <small>záblesk, smaže duchy</small>
+            </button>
+          </div>
+          <p class="hint" id="hint">
+            Částečné je rychlé a nechá duchy předchozí strany. Úplné blikne černobíle a duchy smaže.
+          </p>
+          <p class="counter" id="counter">Částečných obnovení: 0 z 5</p>
+
+          <label class="slider" for="font-size">
+            <span>Velikost písma <output id="font-out">16</output></span>
+            <input id="font-size" type="range" min="12" max="22" step="1" value="16" />
+          </label>
+          <label class="slider" for="leading">
+            <span>Řádkování <output id="lead-out">1,3</output></span>
+            <input id="leading" type="range" min="10" max="18" step="1" value="13" />
+          </label>
+
+          <div class="readout">
+            <p class="ms-kicker">Doba obnovení</p>
+            <p class="ms" id="refresh-ms">—</p>
+            <p class="ms-kind" id="refresh-kind">čeká na otočení</p>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn" id="btn-sample">Ukázkový text</button>
+            <label class="btn" for="file">Vybrat .txt</label>
+          </div>
+          <input id="file" class="clip" type="file" accept=".txt,text/plain,.text" />
+
+          <label class="slider" for="paste">
+            <span>Vložit text</span>
+            <textarea id="paste" rows="3" placeholder="Sem vložte kapitolu…" spellcheck="false"></textarea>
+          </label>
+          <button type="button" class="btn wide" id="btn-load">Načíst vložený text</button>
+          <p class="note">Šipky vlevo a vpravo otáčejí stránku. Text se nikam neodesílá.</p>
+          <p class="legal" id="status" aria-live="polite">Načítám ukázku.</p>
+        </section>
+      </main>
+    </div>
+    <div id="page-text" class="sr"></div>
+    <noscript>
+      <p class="note">Tahle čtečka potřebuje JavaScript. Nikam se nepřipojuje.</p>
+    </noscript>
+    <script src="/demos/2026-12-14-eink-reader-sim/reader.js"></script>
+  </body>
+</html>
