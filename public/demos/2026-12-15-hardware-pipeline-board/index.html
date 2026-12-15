@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0d11" />
+    <meta
+      name="description"
+      content="Prompt to Product — walk one gadget idea through circuit, PCB, enclosure, firmware, and manufacturing. Pre-written. No network."
+    />
+    <title>Prompt to Product — Fetch Cannon</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      (function () {
+        var order = ["idea", "circuit", "pcb", "enclosure", "firmware", "manufacturing"];
+        var id = (location.hash || "").replace("#", "");
+        if (order.indexOf(id) < 0) id = "idea";
+        document.documentElement.dataset.stage = id;
+        document.documentElement.style.setProperty("--p", ((order.indexOf(id) + 1) / 6) * 100 + "%");
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <div class="brand">
+            <span class="mark" aria-hidden="true"></span>
+            Prompt → Product
+          </div>
+          <h1>Fetch Cannon</h1>
+          <p class="prompt-line">
+            <span>Prompt</span>
+            “A gadget that shoots a floorball across the house for a dachshund.”
+          </p>
+        </div>
+        <p class="chip">Schematik kit · pre-written</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Hardware pipeline">
+        <button class="tab" type="button" role="tab" id="tab-idea" data-stage="idea" aria-controls="panel-idea" aria-selected="true">Idea</button>
+        <button class="tab" type="button" role="tab" id="tab-circuit" data-stage="circuit" aria-controls="panel-circuit" aria-selected="false" tabindex="-1">Circuit</button>
+        <button class="tab" type="button" role="tab" id="tab-pcb" data-stage="pcb" aria-controls="panel-pcb" aria-selected="false" tabindex="-1">PCB</button>
+        <button class="tab" type="button" role="tab" id="tab-enclosure" data-stage="enclosure" aria-controls="panel-enclosure" aria-selected="false" tabindex="-1">Enclosure</button>
+        <button class="tab" type="button" role="tab" id="tab-firmware" data-stage="firmware" aria-controls="panel-firmware" aria-selected="false" tabindex="-1">Firmware</button>
+        <button class="tab" type="button" role="tab" id="tab-manufacturing" data-stage="manufacturing" aria-controls="panel-manufacturing" aria-selected="false" tabindex="-1">Manufacturing</button>
+      </div>
+
+      <div
+        class="progress"
+        id="progress"
+        role="progressbar"
+        aria-valuemin="1"
+        aria-valuemax="6"
+        aria-valuenow="1"
+        aria-valuetext="Stage 1 of 6, Idea"
+      >
+        <span class="progress-fill" id="progress-fill"></span>
+      </div>
+
+      <section class="stage">
+        <div class="panel" id="panel-idea" role="tabpanel" aria-labelledby="tab-idea">
+          <p class="kicker">01 · Idea</p>
+          <h2>What the prompt has to do</h2>
+          <p class="lede">One indoor launcher. Soft ball, short pulse, a button a person can trust around a small dog.</p>
+          <div class="idea-grid">
+            <blockquote class="prompt-card">
+              <p class="kicker">Interpreted as</p>
+              <p class="say">Fetch Cannon</p>
+              <p class="meta">Handheld-free floor toy · 2S pack · one motor</p>
+            </blockquote>
+            <ol class="reqs">
+              <li><span class="n">1</span><div><strong>Range</strong><span>Place a floorball 4–8 m down a hallway on one press.</span></div></li>
+              <li><span class="n">2</span><div><strong>Projectile</strong><span>Floorball only, about 23 g and 72 mm. Nothing hard.</span></div></li>
+              <li><span class="n">3</span><div><strong>Muzzle</strong><span>Guarded barrel and a short pulse. A bump startles. It does not injure.</span></div></li>
+              <li><span class="n">4</span><div><strong>Trigger</strong><span>One panel button and an armed LED in sight of the person.</span></div></li>
+              <li><span class="n">5</span><div><strong>Lockout</strong><span>Refuse to fire under about 6.4 V on the 2S pack.</span></div></li>
+              <li><span class="n">6</span><div><strong>Cadence</strong><span>2.2 s cooldown so a dachshund can actually reach the ball.</span></div></li>
+              <li><span class="n">7</span><div><strong>Power</strong><span>Two 18650 cells in an external holder. Polarity marked on the case.</span></div></li>
+              <li><span class="n">8</span><div><strong>Fabrication</strong><span>PETG shell from a desktop printer. No supports if the muzzle faces the bed.</span></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-circuit" role="tabpanel" aria-labelledby="tab-circuit">
+          <p class="kicker">02 · Circuit</p>
+          <h2>Drive, sense, one direction</h2>
+          <p class="lede">Pack voltage runs the motor. A 5 V LDO runs the MCU. IN2 is strapped low so the wheel only spins one way.</p>
+          <div class="sheet">
+            <div class="sheet-bar"><span>Schematic</span><span>FETCH-CANNON-01</span></div>
+            <svg class="schematic" viewBox="0 0 1080 460" role="img" aria-label="Schematic with battery, 5 volt LDO, ATmega328P, button, DRV8871, and DC motor">
+              <defs>
+                <g id="gnd">
+                  <line class="wire" x1="0" y1="0" x2="0" y2="8"></line>
+                  <line class="wire" x1="-11" y1="8" x2="11" y2="8"></line>
+                  <line class="wire" x1="-7" y1="13" x2="7" y2="13"></line>
+                  <line class="wire" x1="-3" y1="18" x2="3" y2="18"></line>
+                </g>
+              </defs>
+
+              <line class="wire vbat" x1="78" y1="46" x2="900" y2="46"></line>
+              <text class="net" x="86" y="36">VBAT</text>
+
+              <line class="wire vbat" x1="78" y1="46" x2="78" y2="118"></line>
+              <line class="plate" x1="54" y1="118" x2="102" y2="118"></line>
+              <line class="plate short" x1="62" y1="134" x2="94" y2="134"></line>
+              <line class="plate" x1="54" y1="154" x2="102" y2="154"></line>
+              <line class="plate short" x1="62" y1="170" x2="94" y2="170"></line>
+              <text x="108" y="126">+</text>
+              <text x="108" y="174">−</text>
+              <text class="ref" x="108" y="152">BT1</text>
+              <text class="val" x="108" y="196">2×18650</text>
+              <line class="wire" x1="78" y1="170" x2="78" y2="392"></line>
+              <use href="#gnd" x="78" y="392"></use>
+
+              <circle class="dot" cx="214" cy="46" r="3.2"></circle>
+              <line class="wire vbat" x1="214" y1="46" x2="214" y2="108"></line>
+              <rect class="body" x="170" y="108" width="88" height="108" rx="4"></rect>
+              <text class="ref" x="214" y="150" text-anchor="middle">U3</text>
+              <text class="val" x="214" y="170" text-anchor="middle">5V LDO</text>
+              <text class="pin" x="178" y="124">IN</text>
+              <text class="pin" x="214" y="204" text-anchor="middle">GND</text>
+              <line class="wire" x1="214" y1="216" x2="214" y2="360"></line>
+              <use href="#gnd" x="214" y="360"></use>
+              <path class="wire v5" d="M258 162 H300 V96 H346 a14 14 0 0 0 28 0 H535 V116"></path>
+              <text class="net5" x="410" y="88">+5V</text>
+              <circle class="dot" cx="300" cy="96" r="3.2"></circle>
+
+              <circle class="dot" cx="360" cy="46" r="3.2"></circle>
+              <line class="wire vbat" x1="360" y1="46" x2="360" y2="132"></line>
+              <rect class="body" x="346" y="132" width="28" height="42" rx="2"></rect>
+              <text class="val" x="382" y="158">R1 10k</text>
+              <line class="wire" x1="360" y1="174" x2="360" y2="198"></line>
+              <circle class="dot" cx="360" cy="198" r="3.2"></circle>
+              <line class="wire" x1="360" y1="198" x2="430" y2="198"></line>
+              <rect class="body" x="346" y="214" width="28" height="42" rx="2"></rect>
+              <text class="val" x="382" y="240">R2 10k</text>
+              <line class="wire" x1="360" y1="198" x2="360" y2="214"></line>
+              <line class="wire" x1="360" y1="256" x2="360" y2="330"></line>
+              <use href="#gnd" x="360" y="330"></use>
+
+              <rect class="body" x="430" y="116" width="210" height="210" rx="6"></rect>
+              <text class="ref" x="535" y="176" text-anchor="middle">U1</text>
+              <text class="val" x="535" y="198" text-anchor="middle">ATmega328P</text>
+              <text class="pin" x="500" y="134">VCC</text>
+              <text class="pin" x="442" y="192">A0</text>
+              <text class="pin" x="442" y="292">D2</text>
+              <text class="pin" x="598" y="158">D9</text>
+              <text class="pin" x="590" y="246">D13</text>
+              <text class="pin" x="508" y="312">GND</text>
+              <line class="wire" x1="535" y1="326" x2="535" y2="400"></line>
+              <use href="#gnd" x="535" y="400"></use>
+
+              <line class="wire" x1="430" y1="300" x2="392" y2="300"></line>
+              <line class="wire" x1="392" y1="300" x2="392" y2="356"></line>
+              <line class="wire" x1="392" y1="356" x2="300" y2="356"></line>
+              <circle class="dot" cx="300" cy="356" r="3.2"></circle>
+              <circle class="dot" cx="246" cy="356" r="3.2"></circle>
+              <line class="wire" x1="246" y1="356" x2="278" y2="334"></line>
+              <line class="wire" x1="246" y1="356" x2="246" y2="392"></line>
+              <use href="#gnd" x="246" y="392"></use>
+              <text class="ref" x="250" y="348">SW1</text>
+              <text class="val" x="188" y="328">button</text>
+
+              <line class="wire" x1="640" y1="154" x2="830" y2="154"></line>
+              <line class="wire" x1="640" y1="250" x2="662" y2="250"></line>
+              <rect class="body" x="662" y="240" width="48" height="20" rx="2"></rect>
+              <text class="val" x="686" y="234" text-anchor="middle">330</text>
+              <line class="wire" x1="710" y1="250" x2="732" y2="250"></line>
+              <polygon points="732,238 754,250 732,262" fill="none" stroke="#d5deea" stroke-width="1.6"></polygon>
+              <line class="wire" x1="732" y1="262" x2="754" y2="262"></line>
+              <line class="wire" x1="743" y1="238" x2="743" y2="226"></line>
+              <line class="wire" x1="743" y1="262" x2="743" y2="318"></line>
+              <line class="wire" x1="752" y1="230" x2="766" y2="216"></line>
+              <line class="wire" x1="756" y1="222" x2="768" y2="222"></line>
+              <line class="wire" x1="762" y1="228" x2="768" y2="216"></line>
+              <use href="#gnd" x="743" y="318"></use>
+              <text class="ref" x="758" y="256">D1</text>
+
+              <circle class="dot" cx="900" cy="46" r="3.2"></circle>
+              <line class="wire vbat" x1="900" y1="46" x2="900" y2="108"></line>
+              <rect class="body" x="830" y="108" width="140" height="156" rx="4"></rect>
+              <text class="ref" x="900" y="168" text-anchor="middle">U2</text>
+              <text class="val" x="900" y="188" text-anchor="middle">DRV8871</text>
+              <text class="pin" x="838" y="124">VM</text>
+              <text class="pin" x="838" y="150">IN1</text>
+              <text class="pin" x="838" y="214">IN2</text>
+              <text class="pin" x="928" y="140">OUT1</text>
+              <text class="pin" x="928" y="204">OUT2</text>
+              <line class="wire" x1="830" y1="214" x2="800" y2="214"></line>
+              <line class="wire" x1="800" y1="214" x2="800" y2="360"></line>
+              <use href="#gnd" x="800" y="360"></use>
+              <text class="val" x="748" y="206">IN2 → GND</text>
+
+              <line class="wire" x1="970" y1="140" x2="1010" y2="140"></line>
+              <line class="wire" x1="1010" y1="140" x2="1010" y2="128"></line>
+              <line class="wire" x1="970" y1="204" x2="1010" y2="204"></line>
+              <line class="wire" x1="1010" y1="204" x2="1010" y2="216"></line>
+              <circle class="body" cx="1010" cy="172" r="36"></circle>
+              <text class="ref" x="1010" y="176" text-anchor="middle">M</text>
+              <text class="val" x="1010" y="232" text-anchor="middle">M1 DC</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-pcb" role="tabpanel" aria-labelledby="tab-pcb">
+          <p class="kicker">03 · PCB</p>
+          <h2>Top copper, one board</h2>
+          <p class="lede">50 × 80 mm, two layers. Hover or tap a footprint to read the designator.</p>
+          <div class="sheet">
+            <div class="sheet-bar"><span>Board · top</span><span>50 × 80 mm</span></div>
+            <svg class="board" id="board" viewBox="0 0 680 430" role="img" aria-label="PCB layout. Hover parts to see their names.">
+              <rect x="18" y="16" width="644" height="398" rx="22" fill="#0e3a30" stroke="#1f6b52"></rect>
+              <rect class="pour" x="40" y="40" width="600" height="350" rx="8"></rect>
+              <circle class="hole" cx="40" cy="38" r="7"></circle>
+              <circle class="hole" cx="640" cy="38" r="7"></circle>
+              <circle class="hole" cx="40" cy="392" r="7"></circle>
+              <circle class="hole" cx="640" cy="392" r="7"></circle>
+              <text class="silk" x="230" y="100">FETCH CANNON · REV A</text>
+
+              <path class="trace" d="M92 168 H150 V150 H210"></path>
+              <path class="trace" d="M150 150 H150 V70 H560 V150 H520"></path>
+              <path class="trace" d="M92 210 H130 V300 H250"></path>
+              <path class="trace" d="M250 300 H250 V250 H300"></path>
+              <path class="trace" d="M360 210 H430 V180"></path>
+              <path class="trace" d="M470 180 H560 V200"></path>
+              <path class="trace" d="M560 230 H620"></path>
+              <path class="trace" d="M300 250 H300 V330"></path>
+              <path class="trace" d="M210 200 V250 H250"></path>
+
+              <g class="part" tabindex="0" data-name="J1 · Battery 2-pin">
+                <rect class="body" x="62" y="150" width="36" height="78" rx="3"></rect>
+                <rect class="pad" x="72" y="160" width="16" height="18"></rect>
+                <rect class="pad" x="72" y="200" width="16" height="18"></rect>
+                <text class="silk" x="58" y="146">J1 BAT</text>
+              </g>
+              <g class="part" tabindex="0" data-name="U3 · AMS1117-5.0">
+                <rect class="body" x="168" y="118" width="70" height="46" rx="3"></rect>
+                <rect class="pad" x="160" y="128" width="10" height="8"></rect>
+                <rect class="pad" x="160" y="146" width="10" height="8"></rect>
+                <rect class="pad" x="236" y="134" width="10" height="14"></rect>
+                <text class="silk" x="186" y="146">U3</text>
+              </g>
+              <g class="part" tabindex="0" data-name="R1 · 10k divider">
+                <rect class="body" x="196" y="188" width="18" height="40" rx="2"></rect>
+                <rect class="pad" x="200" y="180" width="10" height="8"></rect>
+                <rect class="pad" x="200" y="228" width="10" height="8"></rect>
+                <text class="silk-sm" x="180" y="186">R1</text>
+              </g>
+              <g class="part" tabindex="0" data-name="R2 · 10k divider">
+                <rect class="body" x="230" y="214" width="18" height="40" rx="2"></rect>
+                <rect class="pad" x="234" y="206" width="10" height="8"></rect>
+                <rect class="pad" x="234" y="254" width="10" height="8"></rect>
+                <text class="silk-sm" x="214" y="268">R2</text>
+              </g>
+              <g class="part" tabindex="0" data-name="U1 · ATmega328P-AU">
+                <rect class="body" x="280" y="110" width="120" height="120" rx="4"></rect>
+                <rect class="pad" x="272" y="124" width="10" height="8"></rect>
+                <rect class="pad" x="272" y="142" width="10" height="8"></rect>
+                <rect class="pad" x="272" y="160" width="10" height="8"></rect>
+                <rect class="pad" x="272" y="178" width="10" height="8"></rect>
+                <rect class="pad" x="272" y="196" width="10" height="8"></rect>
+                <rect class="pad" x="398" y="124" width="10" height="8"></rect>
+                <rect class="pad" x="398" y="142" width="10" height="8"></rect>
+                <rect class="pad" x="398" y="160" width="10" height="8"></rect>
+                <rect class="pad" x="398" y="178" width="10" height="8"></rect>
+                <rect class="pad" x="398" y="196" width="10" height="8"></rect>
+                <text class="silk" x="318" y="176">U1</text>
+              </g>
+              <g class="part" tabindex="0" data-name="C1 · 100 nF">
+                <rect class="body" x="292" y="248" width="28" height="16" rx="2"></rect>
+                <rect class="pad" x="286" y="250" width="8" height="12"></rect>
+                <rect class="pad" x="318" y="250" width="8" height="12"></rect>
+                <text class="silk-sm" x="296" y="244">C1</text>
+              </g>
+              <g class="part" tabindex="0" data-name="SW1 · Panel button">
+                <circle class="body" cx="330" cy="330" r="22"></circle>
+                <circle class="pad" cx="330" cy="330" r="8"></circle>
+                <text class="silk" x="310" y="372">SW1</text>
+              </g>
+              <g class="part" tabindex="0" data-name="D1 · Green LED">
+                <circle class="body" cx="450" cy="130" r="12"></circle>
+                <rect class="pad" x="436" y="112" width="8" height="8"></rect>
+                <rect class="pad" x="456" y="112" width="8" height="8"></rect>
+                <text class="silk-sm" x="440" y="156">D1</text>
+              </g>
+              <g class="part" tabindex="0" data-name="R3 · 330 ohm LED">
+                <rect class="body" x="430" y="176" width="40" height="14" rx="2"></rect>
+                <rect class="pad" x="424" y="178" width="8" height="10"></rect>
+                <rect class="pad" x="468" y="178" width="8" height="10"></rect>
+                <text class="silk-sm" x="438" y="206">R3</text>
+              </g>
+              <g class="part" tabindex="0" data-name="U2 · DRV8871">
+                <rect class="body" x="490" y="160" width="96" height="58" rx="3"></rect>
+                <rect class="pad" x="498" y="152" width="12" height="8"></rect>
+                <rect class="pad" x="518" y="152" width="12" height="8"></rect>
+                <rect class="pad" x="538" y="152" width="12" height="8"></rect>
+                <rect class="pad" x="558" y="152" width="12" height="8"></rect>
+                <rect class="pad" x="498" y="218" width="12" height="8"></rect>
+                <rect class="pad" x="538" y="218" width="12" height="8"></rect>
+                <text class="silk" x="520" y="194">U2</text>
+              </g>
+              <g class="part" tabindex="0" data-name="J2 · Motor 2-pin">
+                <rect class="body" x="590" y="176" width="36" height="70" rx="3"></rect>
+                <rect class="pad" x="600" y="188" width="16" height="16"></rect>
+                <rect class="pad" x="600" y="216" width="16" height="16"></rect>
+                <text class="silk" x="586" y="264">J2</text>
+              </g>
+            </svg>
+          </div>
+          <p class="readout" id="pcb-readout" aria-live="polite">Hover or tap a part</p>
+        </div>
+
+        <div class="panel" id="panel-enclosure" role="tabpanel" aria-labelledby="tab-enclosure">
+          <p class="kicker">04 · Enclosure</p>
+          <h2>Printable shell</h2>
+          <p class="lede">A squat box with the muzzle on the short end, the button on top, and the pack outside the plastic.</p>
+          <div class="enc-layout">
+            <div class="scene">
+              <div class="floor">
+                <div
+                  class="box"
+                  role="img"
+                  aria-label="Enclosure model, 120 by 72 by 48 millimeters, muzzle on the end"
+                >
+                  <div class="face front">
+                    <span class="screw"></span>
+                    <span class="screw"></span>
+                    <span class="screw"></span>
+                    <span class="screw"></span>
+                    <span class="word">FETCH</span>
+                  </div>
+                  <div class="face back"></div>
+                  <div class="face right"><span class="muzzle"></span></div>
+                  <div class="face left"></div>
+                  <div class="face top">
+                    <span class="led-dot"></span>
+                    <span class="btn-cap"></span>
+                  </div>
+                  <div class="face bottom"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <dl class="dims">
+                <div><dt>Length</dt><dd>120 mm</dd></div>
+                <div><dt>Height</dt><dd>72 mm</dd></div>
+                <div><dt>Depth</dt><dd>48 mm</dd></div>
+                <div><dt>Muzzle</dt><dd>Ø 36 mm</dd></div>
+                <div><dt>Wall</dt><dd>2.4 mm</dd></div>
+                <div><dt>Material</dt><dd>PETG</dd></div>
+              </dl>
+              <p class="note">0.2 mm layers, 3 perimeters, 15% infill. Seat the muzzle on the bed so the barrel prints without supports.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-firmware" role="tabpanel" aria-labelledby="tab-firmware">
+          <p class="kicker">05 · Firmware</p>
+          <h2>Pulse, then wait</h2>
+          <p class="lede">Arduino-style sketch. 655 counts is about 6.4 V through the 10k/10k divider. The LED is the armed lamp.</p>
+          <div class="sheet">
+            <div class="code-bar">
+              <span>fetch_cannon.ino</span>
+              <button type="button" id="copy-fw">Copy</button>
+            </div>
+            <pre class="code" id="sketch" tabindex="0"><code><span class="line"><span class="cm">// Fetch Cannon — pulse, cooldown, low-battery lock</span></span>
+<span class="line"><span class="kw">const</span> <span class="ty">uint8_t</span> PIN_BTN = <span class="nu">2</span>;</span>
+<span class="line"><span class="kw">const</span> <span class="ty">uint8_t</span> PIN_PWM = <span class="nu">9</span>;</span>
+<span class="line"><span class="kw">const</span> <span class="ty">uint8_t</span> PIN_LED = <span class="nu">13</span>;</span>
+<span class="line"><span class="kw">const</span> <span class="ty">uint16_t</span> FIRE_MS = <span class="nu">160</span>;</span>
+<span class="line"><span class="kw">const</span> <span class="ty">uint16_t</span> COOL_MS = <span class="nu">2200</span>;</span>
+<span class="line"><span class="kw">const</span> <span class="kw">int</span> BATT_MIN = <span class="nu">655</span>;</span>
+<span class="line"><span class="kw">unsigned long</span> coolUntil = <span class="nu">0</span>;</span>
+<span class="line"></span>
+<span class="line"><span class="kw">void</span> <span class="fn">setup</span>() {</span>
+<span class="line">  <span class="fn">pinMode</span>(PIN_BTN, <span class="mac">INPUT_PULLUP</span>);</span>
+<span class="line">  <span class="fn">pinMode</span>(PIN_PWM, <span class="mac">OUTPUT</span>);</span>
+<span class="line">  <span class="fn">pinMode</span>(PIN_LED, <span class="mac">OUTPUT</span>);</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line"><span class="kw">void</span> <span class="fn">loop</span>() {</span>
+<span class="line">  <span class="ty">bool</span> ready = <span class="fn">analogRead</span>(A0) &gt;= BATT_MIN &amp;&amp; <span class="fn">millis</span>() &gt;= coolUntil;</span>
+<span class="line">  <span class="fn">digitalWrite</span>(PIN_LED, ready);</span>
+<span class="line">  <span class="kw">if</span> (ready &amp;&amp; <span class="fn">digitalRead</span>(PIN_BTN) == <span class="mac">LOW</span>) {</span>
+<span class="line">    <span class="fn">analogWrite</span>(PIN_PWM, <span class="nu">210</span>);</span>
+<span class="line">    <span class="fn">delay</span>(FIRE_MS);</span>
+<span class="line">    <span class="fn">analogWrite</span>(PIN_PWM, <span class="nu">0</span>);</span>
+<span class="line">    coolUntil = <span class="fn">millis</span>() + COOL_MS;</span>
+<span class="line">  }</span>
+<span class="line">}</span>
+</code></pre>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-manufacturing" role="tabpanel" aria-labelledby="tab-manufacturing">
+          <p class="kicker">06 · Manufacturing</p>
+          <h2>Bill of materials</h2>
+          <p class="lede">Prototype singles, in USD. Uncheck a line to drop it from the running total.</p>
+          <div class="total-bar">
+            <div>
+              <div class="eyebrow" id="bom-count">12 of 12 lines</div>
+              <p>Assembly labor not included.</p>
+            </div>
+            <div>
+              <div class="total-label">Total</div>
+              <strong id="bom-total">$31.90</strong>
+            </div>
+          </div>
+          <div class="bom-scroll">
+            <table class="bom" id="bom">
+              <thead>
+                <tr>
+                  <th class="chk"><input class="tick" id="inc-all" type="checkbox" checked aria-label="Include all lines" /></th>
+                  <th>Part</th>
+                  <th class="qty">Qty</th>
+                  <th class="money">Unit</th>
+                  <th class="money">Line</th>
+                </tr>
+              </thead>
+              <tbody id="bom-body">
+                <tr data-qty="1" data-unit="220">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include ATmega328P-AU" /></td>
+                  <td class="part"><span class="ref">U1</span>ATmega328P-AU</td>
+                  <td class="qty">1</td>
+                  <td class="money">$2.20</td>
+                  <td class="money line">$2.20</td>
+                </tr>
+                <tr data-qty="1" data-unit="195">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include DRV8871" /></td>
+                  <td class="part"><span class="ref">U2</span>DRV8871DDAR</td>
+                  <td class="qty">1</td>
+                  <td class="money">$1.95</td>
+                  <td class="money line">$1.95</td>
+                </tr>
+                <tr data-qty="1" data-unit="28">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include AMS1117-5.0" /></td>
+                  <td class="part"><span class="ref">U3</span>AMS1117-5.0</td>
+                  <td class="qty">1</td>
+                  <td class="money">$0.28</td>
+                  <td class="money line">$0.28</td>
+                </tr>
+                <tr data-qty="1" data-unit="890">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include DC gearmotor" /></td>
+                  <td class="part"><span class="ref">M1</span>DC gearmotor, 6 V</td>
+                  <td class="qty">1</td>
+                  <td class="money">$8.90</td>
+                  <td class="money line">$8.90</td>
+                </tr>
+                <tr data-qty="1" data-unit="48">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include panel button" /></td>
+                  <td class="part"><span class="ref">SW1</span>Panel button</td>
+                  <td class="qty">1</td>
+                  <td class="money">$0.48</td>
+                  <td class="money line">$0.48</td>
+                </tr>
+                <tr data-qty="1" data-unit="70">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include passives" /></td>
+                  <td class="part"><span class="ref">R/C</span>Passives and LED</td>
+                  <td class="qty">1</td>
+                  <td class="money">$0.70</td>
+                  <td class="money line">$0.70</td>
+                </tr>
+                <tr data-qty="2" data-unit="340">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include 18650 cells" /></td>
+                  <td class="part"><span class="ref">BT1</span>18650 cell</td>
+                  <td class="qty">2</td>
+                  <td class="money">$3.40</td>
+                  <td class="money line">$6.80</td>
+                </tr>
+                <tr data-qty="1" data-unit="115">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include cell holder" /></td>
+                  <td class="part"><span class="ref">BT1</span>2-cell 18650 holder</td>
+                  <td class="qty">1</td>
+                  <td class="money">$1.15</td>
+                  <td class="money line">$1.15</td>
+                </tr>
+                <tr data-qty="2" data-unit="22">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include JST connectors" /></td>
+                  <td class="part"><span class="ref">J1</span>JST-PH 2-pin</td>
+                  <td class="qty">2</td>
+                  <td class="money">$0.22</td>
+                  <td class="money line">$0.44</td>
+                </tr>
+                <tr data-qty="1" data-unit="380">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include PCB" /></td>
+                  <td class="part"><span class="ref">PCB</span>PCB, 2-layer, 50×80 mm</td>
+                  <td class="qty">1</td>
+                  <td class="money">$3.80</td>
+                  <td class="money line">$3.80</td>
+                </tr>
+                <tr data-qty="1" data-unit="345">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include enclosure hardware" /></td>
+                  <td class="part"><span class="ref">ME</span>PETG shell and M3 kit</td>
+                  <td class="qty">1</td>
+                  <td class="money">$3.45</td>
+                  <td class="money line">$3.45</td>
+                </tr>
+                <tr data-qty="1" data-unit="175">
+                  <td><input class="tick inc" type="checkbox" checked aria-label="Include floorball" /></td>
+                  <td class="part"><span class="ref">PAY</span>Floorball</td>
+                  <td class="qty">1</td>
+                  <td class="money">$1.75</td>
+                  <td class="money line">$1.75</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="pager">
+        <button type="button" id="back">Back</button>
+        <p class="stage-count" id="stage-count">1 / 6</p>
+        <button type="button" id="next">Next</button>
+      </div>
+      <p class="fine">Arrow keys move between stages. Nothing here calls a network.</p>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
