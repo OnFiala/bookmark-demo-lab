@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#14120e" />
+    <meta
+      name="description"
+      content="Light Budget Playground: a toy comparison of baked lightmaps, dynamic direct light, and a few bounce samples against a 16.6 ms frame budget."
+    />
+    <title>Light Budget Playground</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2314120e'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23e6a15a'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="titles">
+        <p class="kicker">Toy demo · not a real renderer</p>
+        <h1>Light Budget Playground</h1>
+      </div>
+      <p class="deck">
+        Baked lightmaps against dynamic light in one small room, on a 16.6&nbsp;ms frame.
+      </p>
+    </header>
+
+    <div class="layout">
+      <section class="stage" aria-label="Room">
+        <div class="frame">
+          <canvas
+            id="view"
+            width="960"
+            height="600"
+            aria-label="Top-down room. Drag the numbered lamps."
+            aria-describedby="hint"
+          ></canvas>
+          <p id="stale" class="banner" hidden>
+            Lightmap is stale — shadows stay where the lamps were when you baked.
+          </p>
+        </div>
+        <p id="hint" class="hint">Drag a lamp. Baked light will not follow it until you bake again.</p>
+      </section>
+
+      <aside class="panel" aria-label="Lighting controls">
+        <div class="modes" role="radiogroup" aria-label="Lighting mode">
+          <button type="button" data-mode="baked" aria-pressed="true">Baked</button>
+          <button type="button" data-mode="direct" aria-pressed="false">Direct</button>
+          <button type="button" data-mode="gi" aria-pressed="false">Dynamic GI</button>
+        </div>
+
+        <p id="explainer" class="explainer"></p>
+
+        <label class="slider" for="quality">
+          <span class="row">
+            <span id="quality-label">Bake quality</span>
+            <span id="quality-value">40</span>
+          </span>
+          <input id="quality" type="range" min="0" max="100" value="40" />
+        </label>
+
+        <div class="meter" id="meter">
+          <div class="row">
+            <span>Frame cost</span>
+            <strong id="ms">—</strong>
+          </div>
+          <div class="scale" aria-hidden="true">
+            <span>0</span>
+            <span id="tick-label" class="mark">16.6</span>
+            <span>50 ms</span>
+          </div>
+          <div class="track">
+            <div id="fill" class="fill"></div>
+            <div id="tick" class="tick"></div>
+          </div>
+          <div class="row foot">
+            <span id="budget-state">Within budget</span>
+            <span class="muted">60 fps line</span>
+          </div>
+        </div>
+
+        <p id="detail" class="detail"></p>
+
+        <div class="row lamps">
+          <span>Lamps</span>
+          <span class="stepper">
+            <button type="button" id="lamp-minus" aria-label="Remove a lamp">−</button>
+            <strong id="lamp-count">2</strong>
+            <button type="button" id="lamp-plus" aria-label="Add a lamp">+</button>
+          </span>
+        </div>
+
+        <div class="row bake">
+          <span id="bake-time">Bake —</span>
+          <button type="button" id="rebake">Bake lightmap</button>
+        </div>
+
+        <p class="toy">
+          This is a toy 2D light model, not a real renderer. It is here so you can feel the
+          cost, not to stand in for a game engine. After Dimillian: fully dynamic global
+          illumination in the browser is expensive enough that he bakes the light.
+        </p>
+      </aside>
+    </div>
+
+    <script src="./main.js"></script>
+  </body>
+</html>

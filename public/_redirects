@@ -1,1 +1,2 @@
-/*    /index.html   200
+# No catch-all. A rule like `/*  /index.html  200` would rewrite /demos/* to the SPA.
+# Workers already fall back to the app via wrangler.toml not_found_handling.
