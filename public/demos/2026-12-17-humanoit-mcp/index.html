@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Humanoit, driven by an agent over MCP</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <p class="kicker">Shipyard · 2026-12-17 · from a bookmark</p>
+  <h1>An agent dressed a 3D character over MCP</h1>
+  <p class="lede">I ran <a href="https://github.com/azakhary/humanoit">Humanoit</a> (MIT, three.js, by <a href="https://x.com/azakhary/status/2133222828396724334">@azakhary</a>) on a Linux box with no GPU, paired a local MCP client with the editor tab and let it recolor the outfit. Below is the real session: before, after, and every tool call.</p>
+</header>
+
+<section class="compare" aria-label="Before and after">
+  <div class="frame" id="frame">
+    <img src="./after.jpg" alt="After: crop top dyed green and shorts dyed yellow by the MCP client" class="img-after">
+    <div class="clip" id="clip"><img src="./before.jpg" alt="Before: default sand colored outfit"></div>
+    <input type="range" id="slider" min="0" max="100" value="50" aria-label="Drag to compare before and after">
+    <span class="tag left">before</span><span class="tag right">after MCP</span>
+  </div>
+  <p class="hint">Drag the slider. Same project, same camera, two <code>humanoit_set_garment_color</code> calls.</p>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <h2>The session</h2>
+    <ol class="calls" id="calls"></ol>
+    <p class="note">The pairing code is one time and redacted here. The hair call failed on purpose: the default Petite has no hairstyle, and the editor refuses instead of guessing.</p>
+  </div>
+  <div class="card">
+    <h2>How the pairing looks</h2>
+    <img src="./mcp-settings.jpg" alt="Humanoit settings: AI assistant (MCP), Allow editor control checked" class="shot">
+    <p class="note">Inspect only by default. Control has to be ticked by the human, and the bridge has no tools for files, keys, saving or export. Every edit lands on the undo stack.</p>
+  </div>
+</section>
+
+<section class="card how">
+  <h2>What actually ran</h2>
+  <ul>
+    <li><b>Editor:</b> local static build on <code>127.0.0.1:5848</code>, headless Chrome with SwiftShader (software WebGL, 8 CPU cores, no GPU).</li>
+    <li><b>Companion:</b> the local helper on <code>127.0.0.1:5868</code>. It pulled about 460 MB of character inputs from the publishers and converted them on the box with its own Python 3.12. GPU is only needed for cloth and portrait hair, the basic editor runs on CPU.</li>
+    <li><b>MCP:</b> <code>node mcp/server.mjs</code> over stdio, paired through the loopback bridge on port 5867. Tools: <code>pair, inspect, open_panel, set_hair_color, set_garment_color</code>.</li>
+    <li><b>Linux catch:</b> 21 generated PNGs came out with different bytes than the release digests (different deflate in the Linux Pillow wheel), so setup refused them. I re-baselined those digests locally on the box only. Worth an upstream issue.</li>
+    <li><b>Not on this page:</b> the editor itself. It needs Companion on <i>your</i> machine and the character data is licensed per user, so only screenshots are shared here.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Source post: <a href="https://x.com/azakhary/status/2133222828396724334">x.com/azakhary</a> · Repo: <a href="https://github.com/azakhary/humanoit">github.com/azakhary/humanoit</a> · Character data: Epic Games and other publisher terms, see the repo LICENSES.md.</p>
+</footer>
+<script>window.SESSION=[{"tool":"humanoit_pair","args":{"code":"<one-time>","port":5867},"isError":false,"result":"{\"connected\":true}"},{"tool":"humanoit_inspect","args":{},"isError":false,"result":"{\"access\":\"control\",\"panel\":\"Body\",\"hairColor\":null,\"garments\":[{\"id\":\"e99882b0…\",\"color\":\"#d4a57b\"},{\"id\":\"dda68c94…\",\"color\":\"#c99873\"}]}"},{"tool":"humanoit_open_panel","args":{"panel":"Hair"},"isError":false,"result":"{\"access\":\"control\",\"panel\":\"Hair\",\"hairColor\":null,\"garments\":[{\"id\":\"e99882b0…\",\"color\":\"#d4a57b\"},{\"id\":\"dda68c94…\",\"color\":\"#c99873\"}]}"},{"tool":"humanoit_set_hair_color","args":{"color":"#c0392b"},"isError":true,"result":"Apply a hairstyle before changing its color."},{"tool":"humanoit_open_panel","args":{"panel":"Clothing"},"isError":false,"result":"{\"access\":\"control\",\"panel\":\"Clothing\",\"hairColor\":null,\"garments\":[{\"id\":\"e99882b0…\",\"color\":\"#d4a57b\"},{\"id\":\"dda68c94…\",\"color\":\"#c99873\"}]}"},{"tool":"humanoit_set_garment_color","args":{"garment":"e99882b0-88b9-4921-8e63-4ab93d832fcc","color":"#1f6f5c"},"isError":false,"result":"{\"access\":\"control\",\"panel\":\"Clothing\",\"hairColor\":null,\"garments\":[{\"id\":\"e99882b0…\",\"color\":\"#1f6f5c\"},{\"id\":\"dda68c94…\",\"color\":\"#c99873\"}]}"},{"tool":"humanoit_set_garment_color","args":{"garment":"dda68c94-2008-4044-9b62-5f4abf59a355","color":"#f2c14e"},"isError":false,"result":"{\"access\":\"control\",\"panel\":\"Clothing\",\"hairColor\":null,\"garments\":[{\"id\":\"e99882b0…\",\"color\":\"#1f6f5c\"},{\"id\":\"dda68c94…\",\"color\":\"#f2c14e\"}]}"},{"tool":"humanoit_inspect","args":{},"isError":false,"result":"{\"access\":\"control\",\"panel\":\"Clothing\",\"hairColor\":null,\"garments\":[{\"id\":\"e99882b0…\",\"color\":\"#1f6f5c\"},{\"id\":\"dda68c94…\",\"color\":\"#f2c14e\"}]}"}];</script>
+<script src="./app.js"></script>
+</body>
+</html>

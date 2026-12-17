@@ -1,0 +1,21 @@
+:root{--bg:#141210;--card:#1f1c19;--line:#34302b;--text:#ece6de;--muted:#a59b8f;--accent:#e07a4f;--ok:#6fbf8e;--err:#e0675a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:32px 20px 60px;max-width:1180px;margin-inline:auto}
+a{color:var(--accent)}code{font:13px ui-monospace,Menlo,monospace;background:#2a2622;padding:1px 5px;border-radius:4px}
+.kicker{color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-size:12px;margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0 0 10px}.lede{color:var(--muted);max-width:780px;margin:0 0 24px}
+.frame{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1440/900;background:#000}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.clip{position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid var(--accent)}
+.clip img{width:calc(100% * 100 / var(--pct,50));max-width:none}
+#slider{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.tag{position:absolute;top:12px;background:#000a;padding:3px 10px;border-radius:99px;font-size:12px;pointer-events:none}.tag.left{left:12px}.tag.right{right:12px}
+.hint{color:var(--muted);font-size:14px;margin:8px 0 24px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}.card h2{font-size:18px;margin:0 0 12px}
+.calls{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.calls li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:12.5px ui-monospace,Menlo,monospace;word-break:break-word}
+.calls .t{font-weight:700}.calls .ok{color:var(--ok)}.calls .err{color:var(--err)}.calls .r{color:var(--muted);display:block;margin-top:3px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 2px;border:1px solid #0006}
+.shot{width:100%;border-radius:10px;border:1px solid var(--line)}.note{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+.how{margin-top:18px}.how ul{margin:0;padding-left:18px}.how li{margin:6px 0}
+footer{color:var(--muted);font-size:13px;margin-top:26px}

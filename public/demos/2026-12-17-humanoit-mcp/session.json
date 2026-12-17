@@ -1,0 +1,163 @@
+[
+  {
+    "tool": "humanoit_pair",
+    "args": {
+      "code": "<one-time>",
+      "port": 5867
+    },
+    "isError": false,
+    "result": {
+      "connected": true
+    }
+  },
+  {
+    "tool": "humanoit_inspect",
+    "args": {},
+    "isError": false,
+    "result": {
+      "access": "control",
+      "panel": "Body",
+      "engine": "epic",
+      "busy": false,
+      "hairColor": null,
+      "garments": [
+        {
+          "id": "e99882b0-88b9-4921-8e63-4ab93d832fcc",
+          "color": "#d4a57b"
+        },
+        {
+          "id": "dda68c94-2008-4044-9b62-5f4abf59a355",
+          "color": "#c99873"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "humanoit_open_panel",
+    "args": {
+      "panel": "Hair"
+    },
+    "isError": false,
+    "result": {
+      "access": "control",
+      "panel": "Hair",
+      "engine": "epic",
+      "busy": false,
+      "hairColor": null,
+      "garments": [
+        {
+          "id": "e99882b0-88b9-4921-8e63-4ab93d832fcc",
+          "color": "#d4a57b"
+        },
+        {
+          "id": "dda68c94-2008-4044-9b62-5f4abf59a355",
+          "color": "#c99873"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "humanoit_set_hair_color",
+    "args": {
+      "color": "#c0392b"
+    },
+    "isError": true,
+    "result": "Apply a hairstyle before changing its color."
+  },
+  {
+    "tool": "humanoit_open_panel",
+    "args": {
+      "panel": "Clothing"
+    },
+    "isError": false,
+    "result": {
+      "access": "control",
+      "panel": "Clothing",
+      "engine": "epic",
+      "busy": false,
+      "hairColor": null,
+      "garments": [
+        {
+          "id": "e99882b0-88b9-4921-8e63-4ab93d832fcc",
+          "color": "#d4a57b"
+        },
+        {
+          "id": "dda68c94-2008-4044-9b62-5f4abf59a355",
+          "color": "#c99873"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "humanoit_set_garment_color",
+    "args": {
+      "garment": "e99882b0-88b9-4921-8e63-4ab93d832fcc",
+      "color": "#1f6f5c"
+    },
+    "isError": false,
+    "result": {
+      "access": "control",
+      "panel": "Clothing",
+      "engine": "epic",
+      "busy": false,
+      "hairColor": null,
+      "garments": [
+        {
+          "id": "e99882b0-88b9-4921-8e63-4ab93d832fcc",
+          "color": "#1f6f5c"
+        },
+        {
+          "id": "dda68c94-2008-4044-9b62-5f4abf59a355",
+          "color": "#c99873"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "humanoit_set_garment_color",
+    "args": {
+      "garment": "dda68c94-2008-4044-9b62-5f4abf59a355",
+      "color": "#f2c14e"
+    },
+    "isError": false,
+    "result": {
+      "access": "control",
+      "panel": "Clothing",
+      "engine": "epic",
+      "busy": false,
+      "hairColor": null,
+      "garments": [
+        {
+          "id": "e99882b0-88b9-4921-8e63-4ab93d832fcc",
+          "color": "#1f6f5c"
+        },
+        {
+          "id": "dda68c94-2008-4044-9b62-5f4abf59a355",
+          "color": "#f2c14e"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "humanoit_inspect",
+    "args": {},
+    "isError": false,
+    "result": {
+      "access": "control",
+      "panel": "Clothing",
+      "engine": "epic",
+      "busy": false,
+      "hairColor": null,
+      "garments": [
+        {
+          "id": "e99882b0-88b9-4921-8e63-4ab93d832fcc",
+          "color": "#1f6f5c"
+        },
+        {
+          "id": "dda68c94-2008-4044-9b62-5f4abf59a355",
+          "color": "#f2c14e"
+        }
+      ]
+    }
+  }
+]
