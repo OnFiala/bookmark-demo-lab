@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Floorplan is a WebMCP tool playground: the page registers room-planner tools for an agent, and a local simulation can call them in any browser."
+    />
+    <title>Floorplan — WebMCP tool playground</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/demos/2026-12-18-webmcp-tool-playground/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <p class="kicker">WebMCP tool playground</p>
+        <h1>Floorplan</h1>
+      </div>
+      <p class="lede">
+        This page registers its own tools for an agent — a name, a description,
+        and a JSON input schema — then draws what those calls do to the plan.
+      </p>
+      <div class="badge-wrap">
+        <p class="badge" id="badge" role="status" data-state="unknown">Checking WebMCP…</p>
+        <p class="badge-detail" id="badge-detail"></p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage" aria-label="Room plan">
+        <div class="stage-bar">
+          <div>
+            <p class="kicker">Plan view</p>
+            <h2 id="room-name">Untitled room</h2>
+          </div>
+          <p id="piece-count">0 pieces</p>
+          <button type="button" class="quiet" id="reset-room">Reset room</button>
+        </div>
+        <div class="room" id="room" data-wall="cream">
+          <div class="wall-strip">
+            <span id="wall-label">Cream walls</span>
+            <span class="north" aria-hidden="true">N</span>
+          </div>
+          <div class="floor" id="floor">
+            <p class="empty" id="empty">Empty floor. Run a preset or call a tool.</p>
+            <div class="pieces" id="pieces"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="agent">
+      <section class="agent-head" aria-label="Scripted agent">
+        <p class="sim-banner">
+          <strong>Local simulation</strong>
+          <span>Not a real model. Presets replay a fixed script in this page. No LLM calls.</span>
+        </p>
+        <h2 class="section-label">Scripted agent</h2>
+        <div class="presets" id="presets"></div>
+        <p class="run-status" id="run-status" aria-live="polite"></p>
+      </section>
+
+      <section class="agent-body" aria-label="Registered tools">
+        <div class="tabs" role="tablist" aria-label="Tools and manifest">
+          <button
+            type="button"
+            class="tab"
+            id="tab-tools"
+            role="tab"
+            data-tab="tools"
+            aria-selected="true"
+            aria-controls="panel-tools"
+          >
+            Tools
+          </button>
+          <button
+            type="button"
+            class="tab"
+            id="tab-manifest"
+            role="tab"
+            data-tab="manifest"
+            aria-selected="false"
+            aria-controls="panel-manifest"
+            tabindex="-1"
+          >
+            Tools manifest
+          </button>
+        </div>
+        <div class="panels">
+          <div id="panel-tools" class="panel" role="tabpanel" data-panel="tools" aria-labelledby="tab-tools">
+            <p class="panel-note" id="tools-note">
+              Submitting a form runs that tool locally. The log source is simulated.
+              A browser agent calling the same tool through WebMCP is logged as native WebMCP.
+            </p>
+            <div id="tools"></div>
+          </div>
+          <div
+            id="panel-manifest"
+            class="panel"
+            role="tabpanel"
+            data-panel="manifest"
+            aria-labelledby="tab-manifest"
+            hidden
+          >
+            <p class="panel-note" id="manifest-note"></p>
+            <div class="manifest-bar">
+              <button type="button" class="solid" id="copy-manifest">Copy JSON</button>
+            </div>
+            <textarea id="manifest" class="manifest" readonly spellcheck="false" aria-label="Tools manifest JSON"></textarea>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <section class="log-wrap" aria-labelledby="log-heading">
+        <div class="log-bar">
+          <h2 id="log-heading">Call log</h2>
+          <span id="log-count">0</span>
+          <button type="button" class="quiet" id="clear-log">Clear</button>
+        </div>
+        <div class="log-body">
+          <p class="log-empty" id="log-empty">No calls yet. Run a preset or submit a tool form.</p>
+          <div class="log" id="log" role="log" aria-relevant="additions"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/demos/2026-12-18-webmcp-tool-playground/app.js"></script>
+  </body>
+</html>
