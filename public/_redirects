@@ -1,1 +1,2 @@
-/*    /index.html   200
+# SPA catch-all removed: it rewrote /demos/* to /index.html.
+# wrangler.toml not_found_handling covers the app shell.
