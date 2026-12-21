@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f0c" />
+    <meta
+      name="description"
+      content="SIMULATION of the NoModem receive-only LTE cell scanner serial console. Synthetic example values. No radio, nothing transmitted."
+    />
+    <title>NoModem cell scanner — SIMULATION</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <p class="sim-banner" role="status">
+          <strong>SIMULATION</strong>
+          Synthetic example values. No real radio. Nothing is transmitted.
+        </p>
+        <h1>NoModem receive-only LTE cell scanner</h1>
+        <p class="lede">
+          A browser stand-in for the NoModem serial console so you can try the
+          receive-only scanner workflow without an ESP32-S3. Inspired by
+          <a href="https://x.com/newsycombinator/status/2133842343434633252" rel="noopener noreferrer">the source post</a>
+          and
+          <a href="https://github.com/jonathanmuller/NoModem" rel="noopener noreferrer">jonathanmuller/NoModem</a>.
+        </p>
+      </header>
+
+      <div class="layout">
+        <section class="console-card" aria-label="Serial console">
+          <div class="console-chrome">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="console-title">lte serial · 115200 8N1 · SIMULATION</span>
+          </div>
+
+          <div
+            id="term"
+            class="term"
+            tabindex="0"
+            role="log"
+            aria-live="polite"
+            aria-label="Scanner output"
+          ></div>
+
+          <div id="meter" class="meter" hidden>
+            <div class="meter-head">
+              <span>Live lock meter · SIMULATION</span>
+              <strong id="meter-db">— dB</strong>
+            </div>
+            <div class="meter-track" aria-hidden="true">
+              <div id="meter-bar" class="meter-bar"></div>
+            </div>
+            <canvas id="spark" class="spark" width="320" height="48" aria-label="Signal sparkline"></canvas>
+            <p id="meter-meta" class="meter-meta">Waiting for lock…</p>
+          </div>
+
+          <form id="cmd-form" class="cmd-form" autocomplete="off">
+            <label class="prompt" for="cmd">lte&gt;</label>
+            <input
+              id="cmd"
+              name="cmd"
+              type="text"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              aria-label="Scanner command"
+              placeholder="type a command"
+            />
+            <button type="submit" class="send">Run</button>
+          </form>
+
+          <div class="buttons" aria-label="Command shortcuts">
+            <button type="button" data-cmd="help">help</button>
+            <button type="button" data-cmd="selftest">selftest</button>
+            <button type="button" data-cmd="scan 1">scan 1</button>
+            <button type="button" data-cmd="scan 3">scan 3</button>
+            <button type="button" data-cmd="scan 7">scan 7</button>
+            <button type="button" data-cmd="scan">scan</button>
+            <button type="button" data-cmd="lock 2140.0">lock 2140.0</button>
+            <button type="button" data-cmd="xtal">xtal</button>
+            <button type="button" data-cmd="clear">clear</button>
+          </div>
+        </section>
+
+        <aside class="howto" aria-labelledby="howto-title">
+          <h2 id="howto-title">How it works</h2>
+          <p>
+            This page only imitates the scanner console. The real NoModem project
+            runs on an ESP32-S3 (about $5) with no modem chip and no SIM card.
+          </p>
+          <ol>
+            <li>
+              <strong>Wi-Fi radio as SDR.</strong>
+              The S3 Wi-Fi radio is used as a software-defined radio and reads
+              raw I/Q samples instead of speaking ordinary Wi-Fi.
+            </li>
+            <li>
+              <strong>LTE stack for the S3.</strong>
+              Signal processing and protocols written for the chip, using parts
+              of srsRAN, the open-source LTE software.
+            </li>
+            <li>
+              <strong>SoftSIM profile.</strong>
+              Connecting uses a SoftSIM profile file instead of a SIM card.
+            </li>
+          </ol>
+          <p class="note">
+            The cell scanner only listens. Connecting transmits on licensed
+            frequencies and is test lab only, per the NoModem README.
+            Receiving the LTE broadcast that every phone reads before signing in
+            is allowed in most countries; check local rules.
+          </p>
+          <p class="note">
+            Try <code>selftest</code>, then <code>scan 1</code>, then
+            <code>lock 2140.0</code>. Any key stops a scan or a lock. Values on
+            this page are synthetic examples, not a live capture.
+          </p>
+          <p class="links">
+            Source:
+            <a href="https://x.com/newsycombinator/status/2133842343434633252" rel="noopener noreferrer">X post</a>
+            ·
+            <a href="https://github.com/jonathanmuller/NoModem" rel="noopener noreferrer">NoModem repo</a>
+          </p>
+        </aside>
+      </div>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
