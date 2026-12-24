@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#10141c" />
+    <meta
+      name="description"
+      content="Interactive 6-axis desktop robot arm pose playground. Simplified original drawing inspired by the open-source PAROL6 arm."
+    />
+    <title>PAROL6 pose playground</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310141c'/%3E%3Ccircle cx='32' cy='40' r='8' fill='%23e2a23a'/%3E%3Cpath d='M32 40 L32 18 L48 26' fill='none' stroke='%23e2a23a' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <p class="kicker">Demo Lab · 2026-12-24 · hardware step-up from an ESP32 kit</p>
+        <h1>PAROL6 6-axis pose playground</h1>
+        <p class="lede">
+          Drive a simplified desktop arm, watch reach against the 408&nbsp;mm
+          envelope, and play a short pick-and-place. Drawing is original — no
+          CAD, STL, or firmware from the source project.
+        </p>
+        <p class="source">
+          Inspired by
+          <a href="https://x.com/Saint_n0mad/status/2135356512805511288">the bookmark</a>
+          pointing at
+          <a href="https://github.com/Source-Robotics/PAROL6-Desktop-robot-arm">Source-Robotics/PAROL6</a>.
+          Specs below are labels from the post, not verified here.
+        </p>
+        <ul class="specs" aria-label="Source facts from the post">
+          <li><span>Axes</span><strong>6</strong></li>
+          <li><span>Repeatability</span><strong>0.1 mm</strong></li>
+          <li><span>Reach</span><strong>408 mm</strong></li>
+          <li><span>Payload</span><strong>up to 1 kg</strong></li>
+          <li><span>Weight</span><strong>5.5 kg</strong></li>
+          <li><span>Build</span><strong>3D printable</strong></li>
+        </ul>
+      </header>
+
+      <main class="layout">
+        <section class="stage-card" aria-label="Arm view">
+          <div class="stage-toolbar">
+            <div class="view-toggle" role="group" aria-label="Camera">
+              <button type="button" class="chip is-on" data-view="iso" id="view-iso">
+                3D view
+              </button>
+              <button type="button" class="chip" data-view="side" id="view-side">
+                Side view
+              </button>
+            </div>
+            <p class="hint">Drag the canvas to orbit in 3D.</p>
+          </div>
+          <canvas
+            id="arm-canvas"
+            width="960"
+            height="640"
+            aria-label="Six-axis arm drawing"
+          ></canvas>
+          <div class="readouts">
+            <div class="readout" id="reach-card">
+              <span>Reach from base</span>
+              <strong id="reach-mm">—</strong>
+              <em id="reach-status">inside 408 mm envelope</em>
+            </div>
+            <div class="readout">
+              <span>TCP X / Y / Z</span>
+              <strong id="tcp-xyz">—</strong>
+              <em>millimetres, Y up</em>
+            </div>
+            <div class="readout">
+              <span>Gripper</span>
+              <strong id="grip-state">open</strong>
+              <em id="cycle-state">idle</em>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Joint controls">
+          <div class="presets">
+            <h2>Preset poses</h2>
+            <div class="btn-row">
+              <button type="button" class="btn" data-preset="home">Home</button>
+              <button type="button" class="btn" data-preset="reach">Reach forward</button>
+              <button type="button" class="btn" data-preset="pick">Pick low</button>
+            </div>
+          </div>
+
+          <div class="cycle">
+            <h2>Pick cycle</h2>
+            <p class="cycle-copy">
+              Open gripper → move to block → close → lift → place → open.
+            </p>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="btn-play">Play pick cycle</button>
+              <button type="button" class="btn" id="btn-stop" disabled>Stop</button>
+            </div>
+            <p class="cycle-step" id="cycle-step" aria-live="polite">Ready.</p>
+          </div>
+
+          <div class="joints">
+            <h2>Joints</h2>
+            <div id="joint-sliders"></div>
+            <label class="joint grip-joint">
+              <span class="joint-head">
+                <span>Gripper</span>
+                <strong id="grip-val">open</strong>
+              </span>
+              <input
+                id="grip-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="100"
+                aria-label="Gripper opening"
+              />
+            </label>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot">
+        Simplified 6-revolute model for pose intuition. Not a PAROL6 digital twin.
+        Static page, no network calls.
+      </footer>
+    </div>
+    <script src="./arm.js"></script>
+  </body>
+</html>
