@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12151c" />
+    <meta
+      name="description"
+      content="Local side-by-side board for comparing two agent runs of the same task. No APIs, no login."
+    />
+    <title>Codex vs Devin run review board</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312151c'/%3E%3Crect x='10' y='14' width='18' height='36' rx='4' fill='%233ec6b8'/%3E%3Crect x='36' y='14' width='18' height='36' rx='4' fill='%23e0a14a'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <p class="kicker">Demo Lab · 2026-12-25 · local review board</p>
+        <h1>Codex vs Devin run review board</h1>
+        <p class="lede">
+          Paste two runs of the same task, note time and review effort, and
+          see which pasted lines appear on only one side. You mark a preferred
+          side yourself.
+        </p>
+        <p class="source">
+          Inspired by
+          <a href="https://x.com/dabit3/status/2135830462530568291">Nader Dabit on X</a>,
+          quoting Cognition’s offer of 30 days of free Devin for ChatGPT
+          subscribers, redeem by 3&nbsp;Jan&nbsp;2027. This page does not run
+          either product.
+        </p>
+        <p class="local-note" role="note">
+          Local only. This page does not call Devin, Codex, or any API, and
+          needs no login. Everything stays in this browser.
+        </p>
+      </header>
+
+      <p class="example-banner" id="example-banner">
+        Example, not a real run. The notes, pasted lines, minutes, and review
+        effort below are placeholders so the board is not empty. They are not
+        measured Codex or Devin results.
+      </p>
+
+      <div class="toolbar">
+        <label class="task-field">
+          <span>Shared task</span>
+          <textarea
+            id="task-name"
+            rows="2"
+            maxlength="120"
+            autocomplete="off"
+            spellcheck="false"
+          ></textarea>
+        </label>
+        <div class="toolbar-actions">
+          <button type="button" class="btn" id="btn-reset">
+            Restore example
+          </button>
+          <button type="button" class="btn ghost" id="btn-clear">
+            Clear board
+          </button>
+        </div>
+      </div>
+
+      <main class="board" id="board">
+        <section class="column" data-side="left" aria-labelledby="label-left">
+          <header class="column-head">
+            <label class="label-edit">
+              <span class="sr-only">Left column label</span>
+              <input
+                id="label-left"
+                class="label-input"
+                type="text"
+                maxlength="40"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+            <p class="column-tag">Run A</p>
+          </header>
+
+          <label class="field">
+            <span>Short result notes</span>
+            <textarea
+              id="notes-left"
+              rows="4"
+              maxlength="800"
+              placeholder="What landed, what still needs a human pass"
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span>Pasted diff or file list</span>
+            <textarea
+              id="paste-left"
+              class="paste"
+              rows="10"
+              spellcheck="false"
+              placeholder="One path or diff line per row"
+            ></textarea>
+          </label>
+
+          <div class="metrics">
+            <label class="field compact">
+              <span>Elapsed minutes</span>
+              <input
+                id="minutes-left"
+                type="number"
+                min="0"
+                max="9999"
+                step="1"
+                inputmode="numeric"
+              />
+            </label>
+            <fieldset class="effort">
+              <legend>Review effort (1–5)</legend>
+              <div class="effort-row" id="effort-left"></div>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="column" data-side="right" aria-labelledby="label-right">
+          <header class="column-head">
+            <label class="label-edit">
+              <span class="sr-only">Right column label</span>
+              <input
+                id="label-right"
+                class="label-input"
+                type="text"
+                maxlength="40"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+            <p class="column-tag">Run B</p>
+          </header>
+
+          <label class="field">
+            <span>Short result notes</span>
+            <textarea
+              id="notes-right"
+              rows="4"
+              maxlength="800"
+              placeholder="What landed, what still needs a human pass"
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span>Pasted diff or file list</span>
+            <textarea
+              id="paste-right"
+              class="paste"
+              rows="10"
+              spellcheck="false"
+              placeholder="One path or diff line per row"
+            ></textarea>
+          </label>
+
+          <div class="metrics">
+            <label class="field compact">
+              <span>Elapsed minutes</span>
+              <input
+                id="minutes-right"
+                type="number"
+                min="0"
+                max="9999"
+                step="1"
+                inputmode="numeric"
+              />
+            </label>
+            <fieldset class="effort">
+              <legend>Review effort (1–5)</legend>
+              <div class="effort-row" id="effort-right"></div>
+            </fieldset>
+          </div>
+        </section>
+      </main>
+
+      <section class="diff-panel" aria-labelledby="diff-heading">
+        <div class="diff-head">
+          <h2 id="diff-heading">Line diff of the two pastes</h2>
+          <p>
+            Lines that appear only on one side are highlighted. Shared lines
+            stay plain. Comparison is exact, line by line.
+          </p>
+        </div>
+        <div class="diff-grid">
+          <div class="diff-col">
+            <h3 id="diff-left-title">Codex</h3>
+            <ol class="diff-lines" id="diff-left"></ol>
+          </div>
+          <div class="diff-col">
+            <h3 id="diff-right-title">Devin</h3>
+            <ol class="diff-lines" id="diff-right"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Score summary</h2>
+        <p class="summary-rule">
+          No automatic winner. This board only repeats the minutes and review
+          effort you entered, and lists pasted lines that differ.
+        </p>
+        <dl class="summary-grid" id="summary-grid"></dl>
+        <div class="unique-lists">
+          <div>
+            <h3 id="unique-left-title">Only on Codex</h3>
+            <ul id="unique-left" class="unique-list"></ul>
+          </div>
+          <div>
+            <h3 id="unique-right-title">Only on Devin</h3>
+            <ul id="unique-right" class="unique-list"></ul>
+          </div>
+        </div>
+        <fieldset class="prefer">
+          <legend>Preferred side</legend>
+          <p class="prefer-hint">
+            Optional. Mark the run you would keep after your own review.
+          </p>
+          <div class="prefer-row" role="radiogroup" aria-label="Preferred side">
+            <label>
+              <input type="radio" name="prefer" value="left" />
+              <span id="prefer-left-label">Codex</span>
+            </label>
+            <label>
+              <input type="radio" name="prefer" value="right" />
+              <span id="prefer-right-label">Devin</span>
+            </label>
+            <label>
+              <input type="radio" name="prefer" value="none" checked />
+              <span>No preference yet</span>
+            </label>
+          </div>
+          <p class="prefer-status" id="prefer-status" aria-live="polite"></p>
+        </fieldset>
+      </section>
+
+      <footer class="foot">
+        Static page. Sample values are labeled as an example. Your edits stay
+        in this browser’s local storage.
+      </footer>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
