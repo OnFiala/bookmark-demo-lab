@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0c0d11" />
+    <meta
+      name="description"
+      content="Local side-by-side and wipe viewer for comparing two renders or clips. Files stay on this device. No model calls."
+    />
+    <title>Astra vs Opus visual compare wipe</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-copy">
+        <p class="eyebrow">Local compare bench · no uploads · no model calls</p>
+        <h1>Astra vs Opus visual compare</h1>
+        <p class="lede">
+          Inspired by a public clip debate: one render reads as footage, the
+          other as CGI. Load two local files, or use the built-in example pair,
+          then judge look, people, lighting, and motion.
+        </p>
+      </div>
+      <p class="privacy">Nothing leaves this browser.</p>
+    </header>
+
+    <section class="toolbar" aria-label="Viewer controls">
+      <div class="mode" role="group" aria-label="View mode">
+        <button type="button" class="mode-btn is-active" data-mode="side" id="mode-side">
+          Side by side
+        </button>
+        <button type="button" class="mode-btn" data-mode="wipe" id="mode-wipe">
+          Wipe
+        </button>
+      </div>
+
+      <div class="loaders">
+        <label class="file-btn">
+          Load Left
+          <input id="file-left" type="file" accept="image/*,video/*" />
+        </label>
+        <label class="file-btn">
+          Load Right
+          <input id="file-right" type="file" accept="image/*,video/*" />
+        </label>
+        <button type="button" class="ghost" id="btn-example">Use example pair</button>
+        <button type="button" class="ghost" id="btn-play" hidden>Play both</button>
+      </div>
+    </section>
+
+    <p class="status" id="status" aria-live="polite">
+      Showing the built-in example pair. Example, not a model output.
+    </p>
+
+    <section class="stage" id="stage" data-mode="side" aria-label="Compare stage">
+      <figure class="pane pane-left" id="pane-left">
+        <figcaption>
+          <span class="pane-label">Left</span>
+          <span class="pane-source" id="source-left">Example, not a model output</span>
+        </figcaption>
+        <div class="media" id="media-left">
+          <canvas id="canvas-left" width="960" height="540" aria-label="Left example drawing"></canvas>
+          <img id="img-left" alt="Left loaded image" hidden />
+          <video id="video-left" playsinline muted loop hidden></video>
+        </div>
+      </figure>
+
+      <figure class="pane pane-right" id="pane-right">
+        <figcaption>
+          <span class="pane-label">Right</span>
+          <span class="pane-source" id="source-right">Example, not a model output</span>
+        </figcaption>
+        <div class="media" id="media-right">
+          <canvas id="canvas-right" width="960" height="540" aria-label="Right example drawing"></canvas>
+          <img id="img-right" alt="Right loaded image" hidden />
+          <video id="video-right" playsinline muted loop hidden></video>
+        </div>
+      </figure>
+
+      <div class="wipe-ui" id="wipe-ui" hidden>
+        <div class="wipe-handle" id="wipe-handle" aria-hidden="true"></div>
+        <label class="wipe-label" for="wipe-range">Wipe</label>
+        <input
+          id="wipe-range"
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="50"
+          aria-label="Wipe position, left over right"
+        />
+      </div>
+    </section>
+
+    <section class="notes" aria-label="Local viewing notes">
+      <h2>Judgment notes</h2>
+      <p class="notes-hint">Saved on this device only. Not sent anywhere.</p>
+
+      <fieldset class="choice">
+        <legend>Which side looks more like footage?</legend>
+        <label><input type="radio" name="footage-side" value="left" /> Left</label>
+        <label><input type="radio" name="footage-side" value="right" /> Right</label>
+        <label><input type="radio" name="footage-side" value="neither" /> Neither / too close</label>
+      </fieldset>
+
+      <div class="note-grid">
+        <label>
+          Footage-like vs CGI-like
+          <textarea id="note-look" rows="3" placeholder="Grain, skin, edges, too-clean surfaces…"></textarea>
+        </label>
+        <label>
+          People / characters
+          <textarea id="note-people" rows="3" placeholder="Faces, hands, hair, cloth, weight…"></textarea>
+        </label>
+        <label>
+          Lighting
+          <textarea id="note-light" rows="3" placeholder="Key, bounce, practicals, plastic highlights…"></textarea>
+        </label>
+        <label>
+          Motion
+          <textarea id="note-motion" rows="3" placeholder="Walk cycle, camera, cloth, temporal noise…"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>
+        Built-in drawings are labeled
+        <strong>Example, not a model output</strong>. They are not Astra or Opus
+        renders. Compare your own local files when you have them.
+      </p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
