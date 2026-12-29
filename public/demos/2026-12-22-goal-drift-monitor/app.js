@@ -318,21 +318,25 @@
   }
 
   function renderTimeline() {
-    els.timeline.innerHTML = "";
-    steps.forEach(function (step, index) {
-      var li = document.createElement("li");
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = index + 1 + ". " + step.title;
-      if (index === state.step) btn.setAttribute("aria-current", "step");
-      if (index < state.step) btn.classList.add("is-done");
-      btn.addEventListener("click", function () {
-        stopPlay();
-        state.step = index;
-        render();
+    if (!els.timeline.childElementCount) {
+      steps.forEach(function (step, index) {
+        var li = document.createElement("li");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = index + 1 + ". " + step.title;
+        btn.addEventListener("click", function () {
+          stopPlay();
+          state.step = index;
+          render();
+        });
+        li.appendChild(btn);
+        els.timeline.appendChild(li);
       });
-      li.appendChild(btn);
-      els.timeline.appendChild(li);
+    }
+    Array.prototype.forEach.call(els.timeline.querySelectorAll("button"), function (btn, index) {
+      if (index === state.step) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+      btn.classList.toggle("is-done", index < state.step);
     });
   }
 
