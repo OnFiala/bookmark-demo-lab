@@ -8,7 +8,7 @@
   const phoneCanvas = document.getElementById("phone-screen");
   const captureCanvas = document.getElementById("capture-view");
   const phoneCtx = phoneCanvas.getContext("2d");
-  const captureCtx = captureCanvas.getContext("2d");
+  const captureCtx = captureCanvas.getContext("2d", { willReadFrequently: true });
 
   const hidList = document.getElementById("hid-list");
   const stepLog = document.getElementById("step-log");
@@ -289,11 +289,11 @@
   async function sendTap(x, y, source) {
     x = clamp(Number(x), 0, W - 1);
     y = clamp(Number(y), 0, H - 1);
-    addHid(`BLE HID  report 0x01  btn=1  x=${Math.round(x)}  y=${Math.round(y)}`);
+    addHid(`BLE HID btn=1 x=${Math.round(x)} y=${Math.round(y)}`);
     const result = applyTap(x, y);
     addStep("press", `${source} tap ${Math.round(x)},${Math.round(y)} → ${result}`);
     await wait(280);
-    addHid(`BLE HID  report 0x01  btn=0  x=${Math.round(x)}  y=${Math.round(y)}`);
+    addHid(`BLE HID btn=0 x=${Math.round(x)} y=${Math.round(y)}`);
     settleTap();
   }
 
@@ -307,12 +307,12 @@
       const t = i / steps;
       const x = Math.round(x1 + (x2 - x1) * t);
       const y = Math.round(y1 + (y2 - y1) * t);
-      addHid(`BLE HID  report 0x01  btn=1  x=${x}  y=${y}`);
+      addHid(`BLE HID btn=1 x=${x} y=${y}`);
       state.pointer = { x, y };
       paint();
       await wait(40);
     }
-    addHid(`BLE HID  report 0x01  btn=0  x=${Math.round(x2)}  y=${Math.round(y2)}`);
+    addHid(`BLE HID btn=0 x=${Math.round(x2)} y=${Math.round(y2)}`);
     const result = applySwipe(x1, y1, x2, y2);
     addStep(
       "press",
