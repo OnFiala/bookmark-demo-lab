@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Simulated look-and-press QA rig: one drawn phone, a USB camera capture view, and ESP32-S3 BLE HID tap/swipe commands."
+    />
+    <title>Phone look-and-press QA rig</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <p class="sim-banner" role="status">
+      Simulation only. No phone, capture stick, or ESP32-S3 board is connected.
+      Frames, coordinates, and HID reports on this page are synthetic.
+    </p>
+
+    <header class="top">
+      <div>
+        <p class="kicker">Bookmark Demo Lab · agent QA harness</p>
+        <h1>Look and press, one phone</h1>
+        <p class="lede">
+          A browser stand-in for two hardware links used to QA your own app:
+          HDMI plus a USB capture stick so the host can see the screen, and an
+          ESP32-S3 that sends Bluetooth HID taps and swipes. One drawn phone
+          runs a small sample app. Nothing here talks to a real device.
+        </p>
+      </div>
+      <ol class="links" aria-label="Simulated hardware links">
+        <li>
+          <strong>See</strong>
+          <span>HDMI → USB capture → UVC camera view</span>
+        </li>
+        <li>
+          <strong>Press</strong>
+          <span>Host serial → ESP32-S3 → BLE HID pointer</span>
+        </li>
+      </ol>
+    </header>
+
+    <main class="rig">
+      <section class="panel phone-panel" aria-labelledby="phone-title">
+        <div class="panel-head">
+          <h2 id="phone-title">Drawn phone</h2>
+          <p>Sample app under test. Local drawing, not a real handset.</p>
+        </div>
+        <div class="phone-stage">
+          <div class="phone" id="phone">
+            <div class="phone-ear" aria-hidden="true"></div>
+            <canvas
+              id="phone-screen"
+              width="360"
+              height="740"
+              aria-label="Sample app screen"
+            ></canvas>
+            <div class="phone-home" aria-hidden="true"></div>
+          </div>
+          <p class="phone-meta">
+            Logical screen <span id="screen-size">360 × 740</span>
+            · last hit <span id="last-hit">—</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="panel capture-panel" aria-labelledby="capture-title">
+        <div class="panel-head">
+          <h2 id="capture-title">USB camera view</h2>
+          <p>What the host would see from the capture stick.</p>
+        </div>
+        <div class="capture-frame">
+          <canvas
+            id="capture-view"
+            width="640"
+            height="400"
+            aria-label="USB camera view of the phone screen"
+          ></canvas>
+          <div class="capture-osd" aria-hidden="true">
+            <span>UVC · MS2130</span>
+            <span id="capture-fps">30 fps</span>
+            <span>HDMI in</span>
+          </div>
+        </div>
+        <p class="capture-caption" id="capture-caption">
+          Waiting for the first synthetic frame.
+        </p>
+      </section>
+
+      <section class="panel console-panel" aria-labelledby="console-title">
+        <div class="panel-head">
+          <h2 id="console-title">Command console</h2>
+          <p>Send BLE HID events, or play the short QA script.</p>
+        </div>
+
+        <form class="cmd-form" id="tap-form">
+          <fieldset>
+            <legend>Tap</legend>
+            <label>
+              x
+              <input id="tap-x" name="x" type="number" min="0" max="359" value="180" />
+            </label>
+            <label>
+              y
+              <input id="tap-y" name="y" type="number" min="0" max="739" value="586" />
+            </label>
+            <button type="submit">Send tap</button>
+          </fieldset>
+        </form>
+
+        <form class="cmd-form" id="swipe-form">
+          <fieldset>
+            <legend>Swipe</legend>
+            <label>
+              x1
+              <input id="swipe-x1" type="number" min="0" max="359" value="180" />
+            </label>
+            <label>
+              y1
+              <input id="swipe-y1" type="number" min="0" max="739" value="620" />
+            </label>
+            <label>
+              x2
+              <input id="swipe-x2" type="number" min="0" max="359" value="180" />
+            </label>
+            <label>
+              y2
+              <input id="swipe-y2" type="number" min="0" max="739" value="280" />
+            </label>
+            <button type="submit">Send swipe</button>
+          </fieldset>
+        </form>
+
+        <div class="script-row">
+          <button type="button" class="primary" id="btn-run">Run QA script</button>
+          <button type="button" id="btn-reset">Reset phone</button>
+        </div>
+
+        <div class="hid-box">
+          <h3>BLE HID events</h3>
+          <ol id="hid-list" class="hid-list" aria-live="polite"></ol>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel log-panel" aria-labelledby="log-title">
+      <div class="panel-head">
+        <h2 id="log-title">See / press log</h2>
+        <p>Each step records a capture read, then a HID press.</p>
+      </div>
+      <ol id="step-log" class="step-log" aria-live="polite"></ol>
+    </section>
+
+    <footer class="foot">
+      <p>
+        Inspired by a public note about HDMI capture plus ESP32-S3 Bluetooth
+        HID. This page keeps only those two links and uses them as a QA harness
+        for one local sample app.
+      </p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
