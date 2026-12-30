@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Local Web Audio sound layer bench. Stack ambience, effects, music, and speech-like tones. Synthesized in the browser; no generation model."
+    />
+    <title>Sound layer bench</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1210'/%3E%3Cpath d='M6 20c3-8 5-8 8 0s5 8 8 0 5-8 8 0' fill='none' stroke='%237dcea0' stroke-width='2.2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <p class="local-banner" role="status">
+      Sounds on this page are synthesized locally in the browser with the Web
+      Audio API. This is a mixing toy, not a call to any generation model. No
+      audio files are loaded and no network requests are made.
+    </p>
+
+    <header class="top">
+      <div>
+        <p class="kicker">Bookmark Demo Lab · flythrough soundtrack</p>
+        <h1>Sound layer bench</h1>
+        <p class="lede">
+          Stack four synthesized layers, then mute, solo, and mix them. Scene
+          presets only change the layer balances so you can hear how a
+          flythrough bed is built. They are not recordings from those projects.
+        </p>
+      </div>
+      <p class="inspire">
+        Inspired by a public note about generating and layering effects,
+        ambience, instrumental music, and speech.
+        <a href="https://x.com/OpenAIDevs/status/2135893530501685493">OpenAI Devs post</a>
+      </p>
+    </header>
+
+    <section class="transport" aria-label="Playback and scene presets">
+      <div class="transport-main">
+        <button type="button" class="play" id="btn-play" aria-pressed="false">
+          Play mix
+        </button>
+        <button type="button" id="btn-stop" disabled>Stop</button>
+        <p class="status" id="play-status" aria-live="polite">
+          Idle. Audio starts only after you press Play.
+        </p>
+      </div>
+      <div class="presets" role="group" aria-label="Scene mix presets">
+        <button type="button" class="preset is-active" data-preset="island" aria-pressed="true">
+          Tropical island
+        </button>
+        <button type="button" class="preset" data-preset="f16" aria-pressed="false">
+          F-16 flythrough
+        </button>
+      </div>
+    </section>
+
+    <section class="meters panel" aria-labelledby="meters-title">
+      <div class="panel-head">
+        <h2 id="meters-title">Layer activity</h2>
+        <p>Each strip follows that layer’s current output after mute, solo, and level.</p>
+      </div>
+      <div class="meter-grid" id="meter-grid"></div>
+      <div class="wave-wrap">
+        <canvas id="wave" width="1200" height="88" aria-label="Master mix waveform"></canvas>
+        <p class="wave-caption">Master mix waveform</p>
+      </div>
+    </section>
+
+    <section class="desk" id="desk" aria-label="Layer mixer"></section>
+
+    <footer class="foot">
+      <p>
+        Four layers stay visible: ambience (wind and sea-like noise), effects
+        (short engine or whoosh bursts), instrumental music (synthesized pad and
+        pulse), and speech-like tones (formant-ish beeps, not a voice clone).
+        Headphones help. Levels are a local mix, not a soundtrack from a real
+        island or aircraft recording.
+      </p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
