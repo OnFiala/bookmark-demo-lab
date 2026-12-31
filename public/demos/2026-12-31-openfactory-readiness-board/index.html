@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="OpenFactory readiness board: nine-row software-factory audit with pass, fail, and asked verdicts."
+    />
+    <title>OpenFactory readiness board</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <p class="kicker">Software factory audit · local visual</p>
+        <h1>OpenFactory readiness board</h1>
+        <p class="lede">
+          Nine rows under four stations. Each row is
+          <strong>pass</strong>, <strong>fail</strong>, or
+          <strong>asked</strong>, with the evidence file behind the verdict.
+        </p>
+        <p class="note" role="note">
+          The audit only reads files and never changes the repo. One AI builds
+          while another reviews.
+        </p>
+      </header>
+
+      <div class="board-top">
+      <section class="controls" aria-labelledby="sample-heading">
+        <div class="controls-copy">
+          <h2 id="sample-heading">Synthetic sample projects</h2>
+          <p>
+            These repos are made-up examples for this board. They are not real
+            audits of a live checkout.
+          </p>
+        </div>
+        <div class="sample-switch" role="tablist" aria-label="Sample project">
+          <button
+            type="button"
+            class="sample-btn is-active"
+            role="tab"
+            id="tab-harbor"
+            aria-selected="true"
+            aria-controls="board"
+            data-project="harbor"
+          >
+            Harbor Notes
+            <span>mostly ready</span>
+          </button>
+          <button
+            type="button"
+            class="sample-btn"
+            role="tab"
+            id="tab-pocket"
+            aria-selected="false"
+            aria-controls="board"
+            data-project="pocket"
+          >
+            Pocket Ledger
+            <span>missing AGENTS.md</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="summary" aria-live="polite">
+        <p class="sample-label" id="sample-label">Synthetic example</p>
+        <h2 id="project-name">Harbor Notes</h2>
+        <p class="project-blurb" id="project-blurb"></p>
+        <p class="score" id="score">6 of 9 pass, 1 asked</p>
+        <ul class="tally" id="tally"></ul>
+      </section>
+      </div>
+
+      <div class="stations" id="board"></div>
+
+      <aside class="evidence" id="evidence" hidden>
+        <div class="evidence-head">
+          <p class="evidence-kicker">Evidence behind this verdict</p>
+          <button type="button" class="close-btn" id="close-evidence">
+            Close
+          </button>
+        </div>
+        <h2 id="evidence-title"></h2>
+        <p class="evidence-file" id="evidence-file"></p>
+        <p class="evidence-reason" id="evidence-reason"></p>
+        <pre id="evidence-body"></pre>
+      </aside>
+
+      <footer class="foot">
+        <p>
+          Inspired by the public OpenFactory standard (nine rows, four
+          stations). This page is a local visual only. It does not run
+          <code>npx</code>, call the network, or use API keys.
+        </p>
+        <p>
+          Asked means the answer lives outside the repo, such as a schedule in
+          someone’s account.
+        </p>
+      </footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
