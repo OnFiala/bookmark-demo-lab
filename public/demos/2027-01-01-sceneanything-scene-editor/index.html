@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12151c" />
+    <meta
+      name="description"
+      content="Local browser riff on SceneAnything: a synthetic labeled 3D scene you can select, move, relight, and view from a new camera. Not NVIDIA's Blender pipeline."
+    />
+    <title>SceneAnything labeled-scene editor</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312151c'/%3E%3Cpath d='M12 42 L32 18 L52 42 Z' fill='%23e8b15a'/%3E%3Crect x='18' y='42' width='28' height='8' rx='2' fill='%237ec8c3'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <p class="kicker">Demo Lab · 2027-01-01 · local interactive riff</p>
+        <h1>SceneAnything labeled-scene editor</h1>
+        <p class="lede">
+          One small synthetic room: separate objects, each with a semantic
+          label. Select a piece, slide it on the floor, relight the set, and
+          look from a new camera.
+        </p>
+        <p class="disclaimer" role="note">
+          This is a local interactive riff in the browser. It is not NVIDIA’s
+          Blender agent pipeline, and it is not a reconstruction from a real
+          video. No models, no API keys, no network calls.
+        </p>
+        <p class="source">
+          Inspired by
+          <a href="https://x.com/NVIDIAAI/status/2138315060007030864">the NVIDIA AI post</a>
+          and the
+          <a href="https://research.nvidia.com/labs/rtr/project/sceneanything/">SceneAnything</a>
+          project page: editable scenes with separate, labeled objects that you
+          can move, relight, and view from a new angle.
+        </p>
+      </header>
+
+      <main class="layout">
+        <section class="stage-card" aria-label="3D scene">
+          <div class="stage-toolbar">
+            <div class="view-toggle" role="group" aria-label="Camera presets">
+              <button type="button" class="chip is-on" data-cam="studio" id="cam-studio">
+                Studio
+              </button>
+              <button type="button" class="chip" data-cam="front" id="cam-front">
+                Front
+              </button>
+              <button type="button" class="chip" data-cam="window" id="cam-window">
+                Window
+              </button>
+              <button type="button" class="chip" data-cam="high" id="cam-high">
+                High
+              </button>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="labels-toggle" checked />
+              <span>Labels</span>
+            </label>
+          </div>
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas
+              id="scene-canvas"
+              width="960"
+              height="640"
+              aria-label="Synthetic labeled 3D room"
+            ></canvas>
+            <div class="label-layer" id="label-layer" aria-hidden="true"></div>
+          </div>
+          <p class="hint" id="stage-hint">
+            Click an object to select it. Drag the selected object on the floor.
+            Drag empty space to orbit.
+          </p>
+        </section>
+
+        <aside class="panel" aria-label="Editor controls">
+          <section class="block">
+            <h2>Selected object</h2>
+            <p class="selected-name" id="selected-name">None</p>
+            <p class="selected-meta" id="selected-meta">
+              Click a labeled piece in the scene.
+            </p>
+            <div class="nudge" role="group" aria-label="Nudge selected object">
+              <button type="button" class="nudge-btn" data-nudge="z-" id="nudge-back">
+                Back
+              </button>
+              <div class="nudge-row">
+                <button type="button" class="nudge-btn" data-nudge="x-" id="nudge-left">
+                  Left
+                </button>
+                <button type="button" class="nudge-btn" data-nudge="x+" id="nudge-right">
+                  Right
+                </button>
+              </div>
+              <button type="button" class="nudge-btn" data-nudge="z+" id="nudge-fwd">
+                Forward
+              </button>
+            </div>
+            <button type="button" class="ghost" id="btn-reset">Reset layout</button>
+          </section>
+
+          <section class="block">
+            <h2>Relight</h2>
+            <label class="slider">
+              <span>Direction <strong id="light-dir-val">42°</strong></span>
+              <input
+                type="range"
+                id="light-dir"
+                min="0"
+                max="360"
+                value="42"
+              />
+            </label>
+            <label class="slider">
+              <span>Intensity <strong id="light-int-val">1.05</strong></span>
+              <input
+                type="range"
+                id="light-int"
+                min="0.15"
+                max="1.6"
+                step="0.01"
+                value="1.05"
+              />
+            </label>
+            <label class="slider">
+              <span>Warmth <strong id="light-warm-val">0.45</strong></span>
+              <input
+                type="range"
+                id="light-warm"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.45"
+              />
+            </label>
+          </section>
+
+          <section class="block">
+            <h2>Objects</h2>
+            <ul class="object-list" id="object-list"></ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script src="./scene.js"></script>
+  </body>
+</html>
