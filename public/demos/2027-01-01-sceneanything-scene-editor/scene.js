@@ -43,7 +43,7 @@
       vec3 n = normalize(vNormal);
       float ndotl = max(dot(n, normalize(uLightDir)), 0.0);
       float wrap = ndotl * 0.85 + 0.15;
-      vec3 lit = uColor * (0.18 + wrap * uIntensity) * mix(vec3(1.0), uLightColor, 0.55);
+      vec3 lit = uColor * (0.28 + wrap * uIntensity) * mix(vec3(1.0), uLightColor, 0.55);
       if (uSelected > 0.5) {
         lit = mix(lit, vec3(1.0, 0.86, 0.42), 0.22);
       }
@@ -347,7 +347,7 @@
       label: "table",
       pos: HOME.table.slice(),
       bounds: { min: [-1.15, 0, -0.7], max: [1.15, 0.82, 0.7] },
-      labelY: 1.05,
+      labelY: 1.18,
       parts: [
         part("box", [0.55, 0.36, 0.22], [0, 0.72, 0], [2.2, 0.1, 1.3]),
         part("box", [0.42, 0.27, 0.16], [-0.95, 0.34, -0.5], [0.1, 0.68, 0.1]),
@@ -414,7 +414,7 @@
       label: "mug",
       pos: HOME.mug.slice(),
       bounds: { min: [-0.16, 0, -0.16], max: [0.22, 0.28, 0.16] },
-      labelY: 0.42,
+      labelY: 0.5,
       parts: [
         part("cyl", [0.78, 0.28, 0.24], [0, 0.12, 0], [0.22, 0.24, 0.22]),
         part("box", [0.78, 0.28, 0.24], [0.16, 0.12, 0], [0.08, 0.12, 0.06]),
@@ -432,8 +432,8 @@
   const CAMS = {
     studio: { yaw: 0.72, pitch: 0.42, dist: 6.4, target: [0.1, 0.7, 0] },
     front: { yaw: 0.02, pitch: 0.22, dist: 6.1, target: [0.1, 0.75, 0] },
-    window: { yaw: 2.55, pitch: 0.28, dist: 5.6, target: [0.1, 1.1, -0.6] },
-    high: { yaw: 0.55, pitch: 1.05, dist: 6.8, target: [0.1, 0.4, 0] },
+    window: { yaw: 1.05, pitch: 0.28, dist: 5.3, target: [0.05, 1.05, -0.7] },
+    high: { yaw: 0.55, pitch: 0.8, dist: 6.6, target: [0.1, 0.62, 0] },
   };
 
   const state = {
@@ -445,7 +445,7 @@
     dist: CAMS.studio.dist,
     target: CAMS.studio.target.slice(),
     lightAz: (42 * Math.PI) / 180,
-    intensity: 0.85,
+    intensity: 1.05,
     warmth: 0.45,
     dragging: null,
     lastX: 0,
@@ -546,7 +546,7 @@
   function draw() {
     const { vp } = matrices();
     gl.enable(gl.DEPTH_TEST);
-    gl.enable(gl.CULL_FACE);
+    gl.disable(gl.CULL_FACE);
     gl.clearColor(0.07, 0.09, 0.12, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(prog);
@@ -577,6 +577,7 @@
 
   function updateLabels(vp) {
     const rect = canvas.getBoundingClientRect();
+    const placed = [];
     objects.forEach((obj) => {
       const el = labelEls[obj.id];
       if (!state.labels) {
@@ -590,14 +591,31 @@
         obj.pos[2],
         1
       );
-      const x = (clip[0] * 0.5 + 0.5) * rect.width;
-      const y = (1 - (clip[1] * 0.5 + 0.5)) * rect.height;
+      let x = (clip[0] * 0.5 + 0.5) * rect.width;
+      let y = (1 - (clip[1] * 0.5 + 0.5)) * rect.height;
       const visible = clip[2] > -1 && clip[2] < 1;
       el.hidden = !visible;
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      el.classList.toggle("is-on", state.selected === obj.id);
+      if (!visible) return;
+      placed.push({ el, x, y, w: Math.max(46, obj.label.length * 8 + 18), h: 20 });
     });
+    placed.sort((a, b) => a.y - b.y);
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const a = placed[i];
+        const b = placed[j];
+        const overlapX = Math.abs(a.x - b.x) < (a.w + b.w) * 0.5;
+        const overlapY = Math.abs(a.y - b.y) < (a.h + b.h) * 0.55;
+        if (overlapX && overlapY) {
+          a.y = b.y + 22;
+        }
+      }
+      const item = placed[i];
+      item.x = Math.max(32, Math.min(rect.width - 32, item.x));
+      item.y = Math.max(34, Math.min(rect.height - 10, item.y));
+      item.el.style.left = item.x + "px";
+      item.el.style.top = item.y + "px";
+      item.el.classList.toggle("is-on", item.el.textContent === state.selected);
+    }
   }
 
   function pointerPos(ev) {
